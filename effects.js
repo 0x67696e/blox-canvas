@@ -66,18 +66,23 @@ function addFx(o,id){
 }
 const fxName=(preset,language=uiLanguage)=>translateUi('fxName_'+preset.id,{},language);
 const fxDescription=preset=>translateUi('fxDesc_'+preset.id);
-function fxIcon(p){return '<span class="fx-glyph">'+esc(p.icon)+'</span>'}
+function fxIcon(p){return '<span class="fx-glyph" aria-hidden="true">'+esc(p.icon)+'</span>'}
 function fxGallery(){
  const original=selectedGui();
  let candidates=project.nodes.filter(o=>isGui(o.type)),targetId=original?.id||candidates[0]?.id||'',filter='all',query='';
- modal(translateUi('fxTitle'),translateUi('fxDesc'),'<div class="fx-target-row"><div class="fx-target"><label class="fx-label" for="fxTarget">' + esc(translateUi('fxTarget')) + '</label><select id="fxTarget">'+(candidates.length?candidates.map(o=>'<option value="'+esc(o.id)+'" '+(o.id===targetId?'selected':'')+'>'+esc(o.name)+' · '+esc(o.type)+'</option>').join(''):'<option value="">' + esc(translateUi('fxNoTarget')) + '</option>')+'</select></div><div class="search fx-search"><span>⌕</span><input id="fxSearch" type="search" placeholder="' + esc(translateUi('fxSearch')) + '" aria-label="' + esc(translateUi('fxSearchLabel')) + '"></div></div><div class="fx-tabs" id="fxTabs"></div><div class="fx-gallery-grid" id="fxGalleryGrid"></div><p class="fx-footnote">' + esc(translateUi('fxReplaceNote')) + '</p>');
- const renderGallery=()=>{
-  $('fxTabs').innerHTML=['all','interaction','entrance','loop','decorative'].map(c=>'<button data-fx-tab="'+c+'" class="'+(c===filter?'active':'')+'">'+esc(translateUi(c))+'</button>').join('');
+ modal(translateUi('fxTitle'),translateUi('fxDesc'),'<div class="fx-target-row"><div class="fx-target"><label class="fx-label" for="fxTarget">' + esc(translateUi('fxTarget')) + '</label><select id="fxTarget">'+(candidates.length?candidates.map(o=>'<option value="'+esc(o.id)+'" '+(o.id===targetId?'selected':'')+'>'+esc(o.name)+' · '+esc(o.type)+'</option>').join(''):'<option value="">' + esc(translateUi('fxNoTarget')) + '</option>')+'</select></div><div class="search fx-search"><span aria-hidden="true">⌕</span><input id="fxSearch" type="search" placeholder="' + esc(translateUi('fxSearch')) + '" aria-label="' + esc(translateUi('fxSearchLabel')) + '"></div></div><div class="fx-tabs" id="fxTabs"></div><div class="fx-gallery-grid" id="fxGalleryGrid"></div><p class="fx-footnote">' + esc(translateUi('fxReplaceNote')) + '</p>');
+ $('fxTabs').innerHTML=['all','interaction','entrance','loop','decorative'].map(c=>'<button data-fx-tab="'+c+'">'+esc(translateUi(c))+'</button>').join('');
   $('fxTabs').querySelectorAll('button').forEach(b=>b.onclick=()=>{filter=b.dataset.fxTab;renderGallery()});
+ const renderGallery=()=>{
+  for(const tab of $('fxTabs').children){
+   const current=tab.dataset.fxTab===filter;
+   tab.classList.toggle('active',current);
+   tab.setAttribute('aria-pressed',current);
+  }
   let existing=get(targetId)?.effects||[];
   let items=FX_PRESETS.filter(p=>(filter==='all'||p.cat===filter)&&(!query||[fxName(p,'en'),fxName(p,'ja'),fxDescription(p)].join(' ').toLowerCase().includes(query)));
-  $('fxGalleryGrid').innerHTML=items.map(p=>'<article class="fx-gallery-card"><div class="fx-gallery-visual fx-visual-'+p.id+'"><div class="fx-demo-object"><span>'+esc(p.icon)+'</span></div><span class="fx-trigger-tag">'+esc(translateUi(p.static?'staticEffect':p.trigger))+'</span></div><div class="fx-gallery-info"><div><strong>'+esc(fxName(p))+'</strong><small>'+esc(fxDescription(p))+'</small></div><button class="fx-add" data-fx-add="'+p.id+'" '+(!targetId||existing.some(f=>f.preset===p.id)?'disabled':'')+'>'+esc(translateUi(existing.some(f=>f.preset===p.id)?'fxAlreadyApplied':'add'))+'</button></div></article>').join('')||'<div class="inspector-empty">' + esc(translateUi('fxNoResults')) + '</div>';
-  $('fxGalleryGrid').querySelectorAll('[data-fx-add]').forEach(b=>b.onclick=()=>{const id=b.dataset.fxAdd,o=get(targetId);if(addFx(o,id)){closeModal();if(!FX_BY_ID[id].static)requestAnimationFrame(()=>demoFx(o,id));}});
+  $('fxGalleryGrid').innerHTML=items.map(p=>'<article class="fx-gallery-card"><div class="fx-gallery-visual fx-visual-'+p.id+'"><div class="fx-demo-object" aria-hidden="true"><span>'+esc(p.icon)+'</span></div><span class="fx-trigger-tag">'+esc(translateUi(p.static?'staticEffect':p.trigger))+'</span></div><div class="fx-gallery-info"><div><strong>'+esc(fxName(p))+'</strong><small>'+esc(fxDescription(p))+'</small></div><button class="fx-add" aria-label="'+esc(translateUi(existing.some(f=>f.preset===p.id)?'fxAlreadyApplied':'add')+' · '+fxName(p))+'" data-fx-add="'+p.id+'" '+(!targetId||existing.some(f=>f.preset===p.id)?'disabled':'')+'>'+esc(translateUi(existing.some(f=>f.preset===p.id)?'fxAlreadyApplied':'add'))+'</button></div></article>').join('')||'<div class="inspector-empty">' + esc(translateUi('fxNoResults')) + '</div>';
+  $('fxGalleryGrid').querySelectorAll('[data-fx-add]').forEach(b=>b.onclick=()=>{const id=b.dataset.fxAdd,o=get(targetId);if(addFx(o,id)){closeModal();if(!reduceMotion.matches&&!FX_BY_ID[id].static)requestAnimationFrame(()=>demoFx(o,id));}});
  };
  $('fxTarget').onchange=e=>{targetId=e.target.value;renderGallery()};$('fxSearch').oninput=e=>{query=e.target.value.trim().toLowerCase();renderGallery()};renderGallery();
 }
@@ -87,7 +92,7 @@ function fxInspectorHTML(o){
  const body=list.map(f=>{
   let p=FX_BY_ID[f.preset];if(!p)return '';
   const numberField=(k,label,val,min,max,step)=>'<label class="fx-field"><span>'+label+'</span><input type="number" data-fx-field="'+k+'" min="'+min+'" max="'+max+'" step="'+step+'" value="'+esc(val)+'"></label>';
-  return '<details class="fx-applied-card" data-fx-preset="'+p.id+'" open><summary>'+fxIcon(p)+'<span class="fx-applied-title">'+esc(fxName(p))+'<small>'+esc(translateUi(p.trigger))+'</small></span><span class="fx-enabled-status '+(f.enabled?'on':'')+'">'+(esc(translateUi(f.enabled?'fxOn':'fxOff')))+'</span></summary><div class="fx-settings"><div class="fx-controls"><label class="fx-toggle"><input type="checkbox" data-fx-field="enabled" '+(f.enabled?'checked':'')+'> ' + esc(translateUi('enabled')) + '</label><button data-fx-demo="'+p.id+'" title="' + esc(translateUi('testAnimation')) + '">▶ ' + esc(translateUi('play')) + '</button><button data-fx-remove="'+p.id+'" title="' + esc(translateUi('removeEffect')) + '" aria-label="' + esc(translateUi('removeEffect')) + '" class="danger">×</button></div><div class="fx-fields">'+numberField('duration',translateUi('duration'),f.duration,.06,20,.05)+numberField('delay',translateUi('delay'),f.delay,0,10,.05)+(p.strength!==undefined?numberField('strength',translateUi('strength',{unit:p.unit}),f.strength,p.min,p.max,1):'')+(p.color?'<label class="fx-field"><span>' + esc(translateUi('color')) + '</span><input type="color" data-fx-field="color" value="'+esc(f.color)+'"></label>':'')+'<label class="fx-field fx-field-wide"><span>' + esc(translateUi('easing')) + '</span><select data-fx-field="easing">'+FX_EASINGS.map(v=>'<option '+(v===f.easing?'selected':'')+'>'+v+'</option>').join('')+'</select></label></div></div></details>'
+  return '<details class="fx-applied-card" data-fx-preset="'+p.id+'" open><summary>'+fxIcon(p)+'<span class="fx-applied-title">'+esc(fxName(p))+'<small>'+esc(translateUi(p.trigger))+'</small></span><span class="fx-enabled-status '+(f.enabled?'on':'')+'">'+(esc(translateUi(f.enabled?'fxOn':'fxOff')))+'</span></summary><div class="fx-settings"><div class="fx-controls"><label class="fx-toggle"><input type="checkbox" data-fx-field="enabled" '+(f.enabled?'checked':'')+'> ' + esc(translateUi('enabled')) + '</label><button data-fx-demo="'+p.id+'" title="' + esc(translateUi('testAnimation')) + '">▶ ' + esc(translateUi('play')) + '</button><button data-fx-remove="'+p.id+'" title="' + esc(translateUi('removeEffect')) + '" aria-label="' + esc(translateUi('removeEffect')) + '" class="danger">×</button></div><div class="fx-fields">'+numberField('duration',translateUi('duration'),f.duration,.06,20,.01)+numberField('delay',translateUi('delay'),f.delay,0,10,.05)+(p.strength!==undefined?numberField('strength',translateUi('strength',{unit:p.unit}),f.strength,p.min,p.max,1):'')+(p.color?'<label class="fx-field"><span>' + esc(translateUi('color')) + '</span><input type="color" data-fx-field="color" value="'+esc(f.color)+'"></label>':'')+'<label class="fx-field fx-field-wide"><span>' + esc(translateUi('easing')) + '</span><select data-fx-field="easing">'+FX_EASINGS.map(v=>'<option '+(v===f.easing?'selected':'')+'>'+v+'</option>').join('')+'</select></label></div></div></details>'
  }).join('');
  return '<div class="fx-inspector"><div class="fx-inspector-head"><div>' + esc(translateUi('animations')) + '<span class="badge">'+list.length+'</span></div><button id="fxInspectorAdd" title="' + esc(translateUi('choosePreset')) + '" aria-label="' + esc(translateUi('choosePreset')) + '">＋</button></div>'+(body||'<p class="fx-empty-text">' + esc(translateUi('fxEmpty')) + '</p>')+'<button id="fxInspectorGallery" class="fx-inspector-add">' + esc(translateUi('addPreset')) + '</button>'+(list.length?'<button id="fxTryAll" class="fx-try-all">▶ ' + esc(translateUi('playAll')) + '</button>':'')+'</div>';
 }
@@ -97,9 +102,16 @@ function bindFxInspector(o){
  if($('fxTryAll'))$('fxTryAll').onclick=()=>demoFx(o);
  $('inspector').querySelectorAll('[data-fx-preset]').forEach(card=>{
   const id=card.dataset.fxPreset;
-  card.querySelector('[data-fx-remove]').onclick=()=>{change(()=>{o.effects=(o.effects||[]).filter(f=>f.preset!==id)});toast(translateUi('fxRemoved'))};
+  card.querySelector('[data-fx-remove]').onclick=()=>{change(()=>{o.effects=(o.effects||[]).filter(f=>f.preset!==id)});$('fxInspectorAdd').focus();toast(translateUi('fxRemoved'))};
   card.querySelector('[data-fx-demo]').onclick=()=>demoFx(o,id);
-  card.querySelectorAll('[data-fx-field]').forEach(input=>input.onchange=()=>{let k=input.dataset.fxField;let value=k==='enabled'?input.checked:['duration','delay','strength'].includes(k)?n(input.value):input.value;change(()=>{o.effects=fxNormalize((o.effects||[]).map(f=>f.preset===id?{...f,[k]:value}:f))},{tree:k==='enabled',inspect:true})})
+  card.querySelectorAll('[data-fx-field]').forEach(input=>input.onchange=()=>{let k=input.dataset.fxField;let value=k==='enabled'?input.checked:['duration','delay','strength'].includes(k)?n(input.value):input.value;change(()=>{o.effects=fxNormalize((o.effects||[]).map(f=>f.preset===id?{...f,[k]:value}:f))},{tree:k==='enabled',inspect:false});
+   const updated=o.effects.find(f=>f.preset===id);
+   if(k==='enabled'){
+    const status=card.querySelector('.fx-enabled-status');
+    status.classList.toggle('on',updated.enabled);
+    status.textContent=translateUi(updated.enabled?'fxOn':'fxOff');
+   }else input.value=updated[k];
+  })
  });
 }
 // Browser playback. Individual transform properties allow an independent
