@@ -75,7 +75,8 @@ function normalize(data){
  for(const o of data.nodes){if(!o||typeof o.id!=='string'||!/^[-\w]+$/.test(o.id)||ids.has(o.id)||typeof o.type!=='string'||!/^\w+$/.test(o.type))throw Error(translateUi('invalidNode'));ids.add(o.id);let p=defaults(o.type);
  for(const [k,d] of Object.entries(SCHEMA[o.type]?.props||{})){let v=o.props?.[k];if(v===undefined)continue;if(d.type==='enum'){if(d.options.includes(v))p[k]=v}else if(typeof d.value==='number')p[k]=n(v,d.value);else if(typeof d.value==='boolean')p[k]=!!v;else if(Array.isArray(d.value)){if(Array.isArray(v)&&v.length===d.value.length)p[k]=v.map((a,j)=>typeof d.value[j]==='number'?n(a,d.value[j]):safeColor(a))}else if(typeof v==='string')p[k]=v;}
  let extra={};for(const [k,d] of Object.entries(o.extra||{})){if(/^\w+$/.test(k)&&!['__proto__','constructor','prototype','Parent','Name','ClassName'].includes(k)&&d&&typeof d.type==='string'&&d.value!==undefined)extra[k]=d;}
- out.nodes.push({id:o.id,type:o.type,name:String(o.name??o.type).slice(0,250),parent:typeof o.parent==='string'?o.parent:null,props:p,extra,effects:isGui(o.type)?fxNormalize(o.effects):[]})}
+ const backFx=isGui(o.type)&&cleanBack(o.backFx);
+ out.nodes.push({...(backFx?{backFx}:{}),id:o.id,type:o.type,name:String(o.name??o.type).slice(0,250),parent:typeof o.parent==='string'?o.parent:null,props:p,extra,effects:isGui(o.type)?fxNormalize(o.effects):[]})}
  const map=new Map(out.nodes.map(o=>[o.id,o]));
  for(const o of out.nodes){if(o.parent&&!map.has(o.parent))o.parent=null;let seen=new Set([o.id]),p=o;while(p.parent){if(seen.has(p.parent))throw Error(translateUi('importCycle'));seen.add(p.parent);p=map.get(p.parent);if(!p)break}}
  return out;
@@ -95,7 +96,7 @@ function save(){
 }
 function checkpoint(){undo.push(snapshot());if(undo.length>80)undo.shift();redo=[];}
 function change(fn,{inspect=true,tree=true}={}){checkpoint();fn();render({inspect,tree});save();}
-function history(back){let a=back?undo:redo,b=back?redo:undo;if(!a.length)return;b.push(snapshot());project=JSON.parse(a.pop());if(!get(selected))selected=null;render();save()}
+function stepHistory(back){let a=back?undo:redo,b=back?redo:undo;if(!a.length)return;b.push(snapshot());project=JSON.parse(a.pop());if(!get(selected))selected=null;render();save()}
 function toast(message){$('toast').textContent=message;$('toast').classList.add('show');clearTimeout(toastTimer);toastTimer=setTimeout(()=>$('toast').classList.remove('show'),2300)}
 function select(id){selected=id;for(let parent=get(active()?.parent);parent;parent=get(parent.parent))collapsed.delete(parent.id);renderTree();renderInspector();renderSelection();updateStatus()}
 function typeName(t){return SCHEMA[t]?.name||t}
@@ -178,8 +179,9 @@ function childrenInfo(parent,w,h){
 }
 function validImg(s){return /^https?:\/\//i.test(s)||/^data:image\/(png|jpeg|gif|webp);base64,/i.test(s)}
 function drawGui(f,container){
- framesById.set(f.o.id,f);
+ if(!f.decorative)framesById.set(f.o.id,f);
  const {o,cm,w,h,x,y}=f,p=o.props;if(f.hidden||p.Visible===false)return;
+ if(o.backFx)drawBack(f,container);
  const el=document.createElement('div');el.className='gui'+(['TextButton','ImageButton'].includes(o.type)?' gui-button':'');el.dataset.gui=o.id;el.style.cssText='left:'+x+'px;top:'+y+'px;width:'+w+'px;height:'+h+'px;z-index:'+n(p.ZIndex,1)+';transform:rotate('+n(p.Rotation)+'deg);background:'+rgba(p.BackgroundColor3,p.BackgroundTransparency)+';border:'+Math.max(0,n(p.BorderSizePixel))+'px solid '+safeColor(p.BorderColor3)+';';
  if(p.ClipsDescendants||o.type==='CanvasGroup'||o.type==='ScrollingFrame')el.style.overflow='hidden';
  if(cm.UICorner)el.style.borderRadius=Math.max(0,uv(cm.UICorner.CornerRadius,Math.min(w,h)))+'px';
@@ -198,7 +200,16 @@ function drawGui(f,container){
  }else if(IMAGE_TYPES.has(o.type)){
   if(validImg(p.Image)){let img=document.createElement('img');img.src=p.Image;img.alt='';img.referrerPolicy='no-referrer';img.style.cssText='width:100%;height:100%;object-fit:'+({Fit:'contain',Crop:'cover',Stretch:'fill',Slice:'fill',Tile:'contain'}[p.ScaleType]||'contain')+';opacity:'+clamp(1-n(p.ImageTransparency),0,1);img.onerror=()=>{img.remove();inner.classList.add('gui-placeholder');inner.textContent=translateUi('failedImage')};inner.append(img)}else{inner.classList.add('gui-placeholder');inner.innerHTML='<span class="image-icon">▧</span><span>'+esc(p.Image?translateUi('robloxAsset'):translateUi('image'))+'</span>'}
  }else if(['ViewportFrame','VideoFrame','InputActionLabel'].includes(o.type)){inner.classList.add('gui-placeholder');inner.innerHTML='<span class="image-icon">'+esc(SCHEMA[o.type].icon)+'</span><span>'+esc(o.type)+'</span>'}
- el.append(inner);let child=document.createElement('div');child.className='gui-child';
+ el.append(inner);
+ if(f.decorative){
+  el.removeAttribute('data-gui');
+  el.classList.add('back-copy');
+  el.inert=true;
+  el.setAttribute('aria-hidden','true');
+  container.append(el);
+  return;
+ }
+ let child=document.createElement('div');child.className='gui-child';
  if(o.type==='ScrollingFrame'){let [cw,ch]=u2(p.CanvasSize,w,h);child.style.width=Math.max(w,cw)+'px';child.style.height=Math.max(h,ch)+'px';el.style.overflow=p.ScrollingEnabled?'auto':'hidden';el.style.scrollbarColor=safeColor(p.ScrollBarImageColor3)+' transparent';el.append(child);childrenInfo(o,Math.max(w,cw),Math.max(h,ch)).forEach(f=>drawGui(f,child));el.scrollLeft=n(p.CanvasPosition?.[0]);el.scrollTop=n(p.CanvasPosition?.[1])}else{el.append(child);childrenInfo(o,w,h).forEach(f=>drawGui(f,child))}
  for(const path of childOf(o.id).filter(c=>c.type==='Path2D'&&c.props.Visible)){let svg=document.createElementNS('http://www.w3.org/2000/svg','svg');svg.setAttribute('viewBox','0 0 '+Math.max(1,w)+' '+Math.max(1,h));svg.style.cssText='position:absolute;inset:0;width:100%;height:100%;pointer-events:none';const line=document.createElementNS(svg.namespaceURI,'path');let pts=['Point1','Point2','Point3'].map(k=>u2(path.props[k],w,h));line.setAttribute('d','M'+pts[0].join(' ')+' L'+pts[1].join(' ')+' L'+pts[2].join(' ')+(path.props.Closed?' Z':''));line.setAttribute('stroke',safeColor(path.props.Color3));line.setAttribute('stroke-width',n(path.props.Thickness,4));line.setAttribute('fill','none');svg.append(line);el.append(svg)}
  if(!preview&&visual&&TEXT_TYPES.has(o.type))el.ondblclick=e=>{e.stopPropagation();editCanvasText(o)};
@@ -333,7 +344,7 @@ function closeModal(){
 $('modal').onclick=e=>{if(e.target===$('modal'))closeModal()};
 $('modal').addEventListener('keydown',e=>{
  if(e.key!=='Tab')return;
- const focusable=$('modalBody').querySelectorAll('button:not(:disabled),input:not(:disabled),select:not(:disabled),textarea:not(:disabled),a[href]');
+ const focusable=[...$('modalBody').querySelectorAll('button:not(:disabled),input:not(:disabled),select:not(:disabled),textarea:not(:disabled),a[href]')].filter(el=>el.getClientRects().length);
  const first=focusable[0],last=focusable[focusable.length-1];
  if(e.shiftKey&&document.activeElement===first){e.preventDefault();last.focus()}
  else if(!e.shiftKey&&document.activeElement===last){e.preventDefault();first.focus()}
@@ -355,13 +366,14 @@ function lval(d,v){switch(d.type){
  default:return null;
 }}
 function luau(){
+ const exportNodes=exportWithBackLayers();
  let lines=['-- Blox Canvas | '+project.name.replace(/[\r\n]/g,' '),'-- Roblox Studio: edit mode > View > Command Bar > paste & run','-- Creates UI in StarterGui. Test in Play mode. For world-space UI, assign Adornee.','local target = game:GetService("StarterGui")','local objects = {}','local function create(className, name)','    local ok, obj = pcall(Instance.new, className)','    if not ok then warn("Unsupported class: " .. className); return nil end','    obj.Name = name','    return obj','end','local function set(obj, key, valueFn)','    if not obj then return end','    local ok, err = pcall(function() obj[key] = valueFn() end)','    if not ok then warn(obj.Name .. "." .. key .. ": " .. tostring(err)) end','end',''];
- for(const o of project.nodes){let ref='objects['+luaStr(o.id)+']';lines.push(ref+' = create('+luaStr(o.type)+', '+luaStr(o.name)+')');
+ for(const o of exportNodes){let ref='objects['+luaStr(o.id)+']';lines.push(ref+' = create('+luaStr(o.type)+', '+luaStr(o.name)+')');
  for(const [k,v] of Object.entries(o.props)){const d=SCHEMA[o.type]?.props[k];if(!d||o.type==='Path2D'&&/^Point[123]$/.test(k))continue;let val=lval(d,v);if(val!==null){if(IMAGE_TYPES.has(o.type)&&k==='Image'&&/^\d+$/.test(v))val=luaStr('rbxassetid://'+v);lines.push('set('+ref+', '+luaStr(k)+', function() return '+val+' end)')}}
  for(const [k,d] of Object.entries(o.extra||{})){if(['Source','Parent','Name','ClassName'].includes(k))continue;let val=lval(d,d.value);if(val!==null){if(o.type==='StyleRule')lines.push('if '+ref+' then pcall(function() '+ref+':SetProperty('+luaStr(k)+', '+val+') end) end');else lines.push('set('+ref+', '+luaStr(k)+', function() return '+val+' end)')}}if(o.type==='Path2D'){let pts=['Point1','Point2','Point3'].map(k=>'Path2DControlPoint.new('+lval({type:'udim2'},o.props[k])+')');lines.push('if '+ref+' then pcall(function() '+ref+':SetControlPoints({'+pts.join(', ')+'}) end) end')}lines.push('')}
- if(project.nodes.some(o=>!o.parent&&isGui(o.type)))lines.push('local fallback = Instance.new("ScreenGui")','fallback.Name = "BloxCanvasUI"','fallback.IgnoreGuiInset = true','fallback.Parent = target','');
- for(const o of project.nodes){let ref='objects['+luaStr(o.id)+']',par=o.parent?'objects['+luaStr(o.parent)+']':isGui(o.type)?'fallback':o.type==='StyleSheet'?'game:GetService("ReplicatedStorage")':'target';lines.push('if '+ref+' and '+par+' then '+ref+'.Parent = '+par+' end')}
- lines.push(...fxExportLines(project.nodes));
+ if(exportNodes.some(o=>!o.parent&&isGui(o.type)))lines.push('local fallback = Instance.new("ScreenGui")','fallback.Name = "BloxCanvasUI"','fallback.IgnoreGuiInset = true','fallback.Parent = target','');
+ for(const o of exportNodes){let ref='objects['+luaStr(o.id)+']',par=o.parent?'objects['+luaStr(o.parent)+']':isGui(o.type)?'fallback':o.type==='StyleSheet'?'game:GetService("ReplicatedStorage")':'target';lines.push('if '+ref+' and '+par+' then '+ref+'.Parent = '+par+' end')}
+ lines.push(...fxExportLines(exportNodes));
  lines.push('','print("Blox Canvas import complete. Check Output for unsupported properties.")');return lines.join('\n')
 }
 function exportValue(tab){let data=JSON.stringify(project,null,2);if(tab==='json')return data;if(tab==='ai')return translateUi('aiInstructions')+'\n\n'+data;return luau()}
@@ -387,7 +399,7 @@ function help(){
  modal(translateUi('helpTitle'),translateUi('helpDesc'),'<ol class="help-list">'+steps.map(key=>'<li>'+esc(translateUi(key))+'</li>').join('')+'</ol><div class="info-box">'+esc(translateUi('helpLimits'))+'</div><p><a href="https://create.roblox.com/docs/ui" target="_blank" rel="noopener">'+esc(translateUi('docs'))+'</a></p>');
 }
 $('fxGalleryBtn').onclick=fxGallery;$('fxQuickBtn').onclick=fxGallery;
-$('componentSearch').oninput=renderComponents;$('rootBtn').onclick=()=>addNode('ScreenGui');$('undoBtn').onclick=()=>history(true);$('redoBtn').onclick=()=>history(false);$('duplicateBtn').onclick=duplicate;$('deleteBtn').onclick=remove;$('newBtn').onclick=newProject;$('templatesBtn').onclick=templateDialog;$('exportBtn').onclick=()=>exportDialog();$('importBtn').onclick=importDialog;$('helpBtn').onclick=help;
+$('componentSearch').oninput=renderComponents;$('rootBtn').onclick=()=>addNode('ScreenGui');$('undoBtn').onclick=()=>stepHistory(true);$('redoBtn').onclick=()=>stepHistory(false);$('duplicateBtn').onclick=duplicate;$('deleteBtn').onclick=remove;$('newBtn').onclick=newProject;$('templatesBtn').onclick=templateDialog;$('exportBtn').onclick=()=>exportDialog();$('importBtn').onclick=importDialog;$('helpBtn').onclick=help;
 $('unparentBtn').onclick=()=>{let o=active();if(!o)return;let root=project.nodes.find(c=>isRoot(c.type));if(isModifier(o.type)){toast(translateUi('modifierParent'));return}reparent(o.id,isGui(o.type)?root?.id||null:null)};
 $('projectName').onchange=e=>change(()=>project.name=e.target.value.trim()||'Untitled UI');$('gridBtn').onclick=()=>{grid=!grid;$('gridBtn').classList.toggle('active',grid);$('gridBtn').setAttribute('aria-pressed',grid);renderStage()};$('snapBtn').onclick=()=>{snap=!snap;$('snapBtn').classList.toggle('active',snap);$('snapBtn').setAttribute('aria-pressed',snap)};
 $('zoomMinus').onclick=()=>{zoomFactor=clamp(zoomFactor*.8,.25,4);renderStage()};$('zoomPlus').onclick=()=>{zoomFactor=clamp(zoomFactor*1.25,.25,4);renderStage()};$('fitBtn').onclick=()=>{zoomFactor=1;renderStage()};
@@ -415,7 +427,7 @@ $('previewBtn').onclick=togglePreview;
 $('stage').onpointerdown=e=>{if(!preview&&!e.target.closest('[data-gui],.handle'))select(null)};
 $('stage').ondragover=e=>{e.preventDefault();e.dataTransfer.dropEffect='copy'};
 $('stage').ondrop=e=>{e.preventDefault();let t=e.dataTransfer.getData('application/blox-type');if(t&&visual){insertShape(e.dataTransfer.getData('application/blox-shape'),pointOnCanvas(e));return}if(t){let parent=e.target.closest('[data-gui]')?.dataset.gui||project.nodes.find(o=>isRoot(o.type))?.id;addNode(t,parent,{x:e.clientX,y:e.clientY})}};
-document.addEventListener('keydown',e=>{if(e.isComposing)return;if(e.key==='Escape'){if(drawTool){cancelDrawing();return}if(!$('modal').hidden)closeModal();else if(preview)togglePreview();else select(null);return}if(e.target.matches('input,textarea,select')||!$('modal').hidden||preview)return;let ctrl=e.ctrlKey||e.metaKey,k=e.key.toLowerCase();if(ctrl&&k==='z'){e.preventDefault();history(!e.shiftKey)}else if(ctrl&&k==='y'){e.preventDefault();history(false)}else if(ctrl&&k==='d'){e.preventDefault();duplicate()}else if(e.key==='Delete'||e.key==='Backspace'){e.preventDefault();remove()}else if(e.key.startsWith('Arrow')&&!ctrl&&!e.altKey&&(e.target===document.body||e.target===$('workspace')||e.target.closest('.tree-row')?.dataset.id===selected&&e.target.matches('.layer-select'))&&active()&&isGui(active().type)){e.preventDefault();let o=active(),step=e.shiftKey?10:1;change(()=>{o.props.Position[1]+=(e.key==='ArrowRight'?step:e.key==='ArrowLeft'?-step:0);o.props.Position[3]+=(e.key==='ArrowDown'?step:e.key==='ArrowUp'?-step:0)})}});
+document.addEventListener('keydown',e=>{if(e.isComposing)return;if(e.key==='Escape'){if(drawTool){cancelDrawing();return}if(!$('modal').hidden)closeModal();else if(preview)togglePreview();else select(null);return}if(e.target.matches('input,textarea,select')||!$('modal').hidden||preview)return;let ctrl=e.ctrlKey||e.metaKey,k=e.key.toLowerCase();if(ctrl&&k==='z'){e.preventDefault();stepHistory(!e.shiftKey)}else if(ctrl&&k==='y'){e.preventDefault();stepHistory(false)}else if(ctrl&&k==='d'){e.preventDefault();duplicate()}else if(e.key==='Delete'||e.key==='Backspace'){e.preventDefault();remove()}else if(e.key.startsWith('Arrow')&&!ctrl&&!e.altKey&&(e.target===document.body||e.target===$('workspace')||e.target.closest('.tree-row')?.dataset.id===selected&&e.target.matches('.layer-select'))&&active()&&isGui(active().type)){e.preventDefault();let o=active(),step=e.shiftKey?10:1;change(()=>{o.props.Position[1]+=(e.key==='ArrowRight'?step:e.key==='ArrowLeft'?-step:0);o.props.Position[3]+=(e.key==='ArrowDown'?step:e.key==='ArrowUp'?-step:0)})}});
 let resizeFrame;new ResizeObserver(()=>{cancelAnimationFrame(resizeFrame);resizeFrame=requestAnimationFrame(renderStage)}).observe($('stageArea'));
 // Match the phone reading order to the visual order without duplicating controls.
 const narrowEditor=matchMedia('(max-width: 820px)');
@@ -453,3 +465,5 @@ window.addEventListener('beforeunload',event=>{
 bindDesign();
 renderLanguage();
 save();
+checkSharedPreset();
+window.addEventListener("hashchange",checkSharedPreset);
