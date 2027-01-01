@@ -14,7 +14,7 @@
 </header>
 <div class="toolbar">
   <div class="tools"><button id="newBtn" title="新規プロジェクト">＋ 新規</button><button id="templatesBtn">▦ テンプレート</button><button id="fxGalleryBtn" class="fx-toolbar" title="アニメーション・エフェクトのプリセット">✦ FX</button><span class="separator"></span><button id="undoBtn" title="元に戻す Ctrl+Z">↶</button><button id="redoBtn" title="やり直す Ctrl+Y">↷</button><span class="separator"></span><button id="duplicateBtn" title="複製 Ctrl+D">▣</button><button id="deleteBtn" title="削除 Delete">⌫</button></div>
-  <div class="tools view-tools"><button id="gridBtn" class="active" title="グリッド">▦</button><button id="snapBtn" class="active" title="グリッドにスナップ">⌗</button><span class="separator"></span><select id="device" aria-label="デバイス"><option value="960,540">▭ デスクトップ 16:9</option><option value="844,390">▭ スマホ 横</option><option value="390,844">▯ スマホ 縦</option><option value="768,1024">▯ タブレット</option><option value="1920,1080">▭ Full HD</option><option value="custom">カスタム</option></select><button id="previewBtn" class="preview"><span>▶</span> プレビュー</button></div>
+  <div class="tools view-tools"><button id="gridBtn" class="active" title="グリッド">▦</button><button id="snapBtn" class="active" title="グリッドにスナップ">⌗</button><span class="separator"></span><select id="device" aria-label="デバイス"><option value="960,540">▭ デスクトップ 16:9</option><option value="1280,720">▭ HD 1280×720</option><option value="844,390">▭ スマホ 横</option><option value="390,844">▯ スマホ 縦</option><option value="768,1024">▯ タブレット</option><option value="1920,1080">▭ Full HD</option><option value="custom">カスタム</option></select><button id="previewBtn" class="preview"><span>▶</span> プレビュー</button></div>
 </div>
 <main class="workspace">
 <aside class="sidebar leftbar">
@@ -41,5 +41,5 @@
 <div id="toast" role="status"></div>
 <div id="modal" class="modal" hidden><div class="dialog" role="dialog" aria-modal="true"><div id="modalBody"></div></div></div>
 <input id="fileInput" hidden type="file" accept=".json,application/json">
-<script src="schema.js"></script><script src="effects.js"></script><script src="app.js"></script>
+<script src="schema.js"></script><script src="effects.js"></script><script src="importer.js?v=1"></script><script src="app.js?v=3"></script>
 </body></html>
