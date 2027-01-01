@@ -116,3 +116,25 @@ body:not(.visual) #drawTools, .previewing #drawTools, .visual:not(.previewing) .
  .visual .component { min-height:34px; }
 }
 .visual .component span { white-space:normal; overflow-wrap:anywhere; }
+
+/* Single-axis resize zones stay in screen pixels at any canvas zoom. */
+.selection-box { --reach: 12px; container-type: size; }
+.selection-box .handle:not(.edge) { z-index: 2; }
+.handle.edge {
+ display: grid; place-items: center; background: transparent; border: 0;
+}
+.edge.n, .edge.s { left: 4px; right: 4px; width: auto; height: min(var(--reach), 42%); }
+.edge.e, .edge.w { top: 4px; bottom: 4px; height: auto; width: min(var(--reach), 42%); }
+.edge.n { top: -1px; transform: translateY(-50%); }
+.edge.s { bottom: -1px; transform: translateY(50%); }
+.edge.w { left: -1px; transform: translateX(-50%); }
+.edge.e { right: -1px; transform: translateX(50%); }
+.handle.edge::after {
+ content: ""; border-radius: 4px; border: 1px solid #8060de; background: white;
+ width: 13px; height: 5px; box-sizing: border-box;
+}
+.edge.e::after, .edge.w::after { width: 5px; height: 13px; }
+.handle.edge:hover::after { background: var(--primary); box-shadow: 0 0 0 2px #9278ed77; }
+@container (width < 34px) { .edge.n::after, .edge.s::after { display: none; } }
+@container (height < 34px) { .edge.e::after, .edge.w::after { display: none; } }
+@media (pointer: coarse) { .selection-box { --reach: 22px; } }

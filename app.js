@@ -235,18 +235,87 @@ function renderStage(){
 }
 function renderSelection(){
  let overlay=$('selectionOverlay');overlay.style.visibility='';overlay.innerHTML='';if(preview)return;let o=active();if(!o)return;let el=document.querySelector('[data-gui="'+o.id+'"]');if(!el&&isModifier(o.type))el=document.querySelector('[data-gui="'+o.parent+'"]');if(!el)return;
- const a=el.getBoundingClientRect(),b=$('stage').getBoundingClientRect();let box=document.createElement('div');box.className='selection-box';box.style.cssText='left:'+(a.left-b.left-1)+'px;top:'+(a.top-b.top-1)+'px;width:'+a.width+'px;height:'+a.height+'px';box.innerHTML='<span class="selection-tag">'+esc(o.name)+'</span>';
- if(visual&&isGui(o.type))cornerGrip(o,box,a);
- if(isGui(o.type)&&(!visual||!framesById.get(o.id)?.layout))for(const dir of ['nw','ne','sw','se']){let handle=document.createElement('div');handle.className='handle '+dir;handle.onpointerdown=e=>{e.stopPropagation();startDrag(e,o,dir)};box.append(handle)}overlay.append(box);
+ const a=el.getBoundingClientRect(),b=$('stage').getBoundingClientRect();
+ const frame=framesById.get(el.dataset.gui);
+ const width=frame?frame.w*scale:a.width,height=frame?frame.h*scale:a.height;
+ const angle=canvasAngle(frame?.o);
+ const box=document.createElement('div');
+ box.className='selection-box';
+ Object.assign(box.style,{
+  left:(a.left-b.left+(a.width-width)/2)+'px',top:(a.top-b.top+(a.height-height)/2)+'px',
+  width:width+'px',height:height+'px',transform:'rotate('+angle+'deg)'
+ });
+ box.innerHTML='<span class="selection-tag">'+esc(o.name)+'</span>';
+ if(visual&&isGui(o.type)&&!angle)cornerGrip(o,box,{width,height});
+ if(isGui(o.type)&&(!visual||!frame?.layout)){
+  // The entire span between corners is draggable. Corners sit above the edge targets.
+  const cursors=['ew','nwse','ns','nesw'];
+  for(const [i,dir] of ['e','se','s','sw','w','nw','n','ne'].entries()){
+   const handle=document.createElement('div');
+   handle.className='handle '+(dir.length===1?'edge ':'')+dir;
+   handle.style.cursor=cursors[((i+Math.round(angle/45))%4+4)%4]+'-resize';
+   handle.onpointerdown=e=>{
+    if(e.button!==0||drag)return;
+    e.stopPropagation();
+    startDrag(e,o,dir);
+    // The handles are rebuilt on every frame, but the stage stays mounted.
+    $('stage').setPointerCapture(e.pointerId);
+   };
+   box.append(handle);
+  }
+ }
+ overlay.append(box);
 }
-function startDrag(e,o,mode){if(!isGui(o.type))return;e.preventDefault();if(!preview&&visual&&document.activeElement.closest('#inspector'))document.activeElement.blur();if(!preview&&selected!==o.id)select(o.id);if(!preview&&visual&&mode==='move'&&framesById.get(o.id)?.layout)return;const elem=document.querySelector('[data-gui="'+o.id+'"]');const a=elem.getBoundingClientRect();drag={id:o.id,mode,x:e.clientX,y:e.clientY,startPos:clone(o.props.Position),startSize:clone(o.props.Size),startW:a.width/scale,startH:a.height/scale,before:snapshot(),moved:false,scale};}
-function moveDrag(e){if(!drag)return;let o=get(drag.id);if(!o)return;let dx=(e.clientX-drag.x)/drag.scale,dy=(e.clientY-drag.y)/drag.scale;if(!drag.moved&&Math.abs(dx)+Math.abs(dy)<2)return;drag.moved=true;
- if(drag.mode==='radius'){dragRadius(o,dx,dy);return}
- const round=v=>snap&&!preview?Math.round(v/4)*4:Math.round(v);let p=clone(drag.startPos),s=clone(drag.startSize);if(drag.mode==='move'||drag.mode==='preview'){p[1]=round(p[1]+dx);p[3]=round(p[3]+dy)}else{
-  let fx=drag.mode.includes('w')?-1:1,fy=drag.mode.includes('n')?-1:1;let dw=Math.max(8-drag.startW,round(dx*fx)),dh=Math.max(8-drag.startH,round(dy*fy));s[1]+=dw;s[3]+=dh;p[1]+=(fx<0?-(1-n(o.props.AnchorPoint?.[0])):n(o.props.AnchorPoint?.[0]))*dw;p[3]+=(fy<0?-(1-n(o.props.AnchorPoint?.[1])):n(o.props.AnchorPoint?.[1]))*dh;
- }o.props.Position=p;o.props.Size=s;renderStage();if(!preview)renderInspector();
+function canvasAngle(o){
+ let angle=0;
+ for(let node=o;node;node=get(node.parent))angle+=n(node.props.Rotation);
+ return angle%360;
 }
-function endDrag(){if(!drag)return;if(drag.moved){if(drag.mode==='radius'){renderSelection();renderTree()}if(preview){project=JSON.parse(drag.before);renderStage()}else{undo.push(drag.before);redo=[];save();updateStatus()}}drag=null}
+function startDrag(e,o,mode){
+ if(!isGui(o.type)||drag)return;
+ e.preventDefault();
+ if(!preview&&visual&&document.activeElement.closest('#inspector'))document.activeElement.blur();
+ if(!preview&&selected!==o.id)select(o.id);
+ const frame=framesById.get(o.id);
+ if(!frame||(!preview&&visual&&mode==='move'&&frame.layout))return;
+ const parentAngle=canvasAngle(get(o.parent))*Math.PI/180;
+ const angle=n(o.props.Rotation)*Math.PI/180;
+ drag={id:o.id,mode,pointer:e.pointerId,x:e.clientX,y:e.clientY,startPos:clone(o.props.Position),
+  startSize:clone(o.props.Size),startW:frame.w,startH:frame.h,before:snapshot(),moved:false,scale,
+  parentAngle,angle,objectScale:Math.max(.001,n(frame.cm.UIScale?.Scale,1))};
+}
+function moveDrag(e){
+ if(!drag||e.pointerId!==drag.pointer)return;
+ const o=get(drag.id);
+ if(!o)return;
+ const {mode,angle,parentAngle,objectScale}=drag;
+ const moving=mode==='move'||mode==='preview';
+ const axis=moving?parentAngle:parentAngle+angle;
+ const x=(e.clientX-drag.x)/drag.scale,y=(e.clientY-drag.y)/drag.scale;
+ let dx=x*Math.cos(axis)+y*Math.sin(axis),dy=y*Math.cos(axis)-x*Math.sin(axis);
+ const fx=mode.includes('w')?-1:mode.includes('e')?1:0;
+ const fy=mode.includes('n')?-1:mode.includes('s')?1:0;
+ if(!moving&&mode!=='radius'){if(!fx)dx=0;if(!fy)dy=0}
+ if(!drag.moved&&Math.abs(dx)+Math.abs(dy)<2)return;
+ if(mode==='radius'){drag.moved=true;dragRadius(o,dx,dy);return}
+ const round=v=>snap&&!preview?Math.round(v/4)*4:Math.round(v);
+ const p=clone(drag.startPos),s=clone(drag.startSize);
+ if(moving){
+  p[1]=round(p[1]+dx);p[3]=round(p[3]+dy);
+ }else{
+  const dw=fx?Math.max(8-drag.startW,round(dx*fx)):0;
+  const dh=fy?Math.max(8-drag.startH,round(dy*fy)):0;
+  if(!drag.moved&&!dw&&!dh)return;
+  s[1]+=dw/objectScale;s[3]+=dh/objectScale;
+  // Shift the centre by half the local edge displacement, then correct for AnchorPoint.
+  const [ax,ay]=o.props.AnchorPoint;
+  p[1]+=(ax-.5)*dw+(fx*dw*Math.cos(angle)-fy*dh*Math.sin(angle))/2;
+  p[3]+=(ay-.5)*dh+(fx*dw*Math.sin(angle)+fy*dh*Math.cos(angle))/2;
+ }
+ drag.moved=true;
+ o.props.Position=p;o.props.Size=s;renderStage();if(!preview)renderInspector();
+}
+function endDrag(e){if(!drag||e.pointerId!==drag.pointer)return;if(drag.moved){if(drag.mode==='radius'){renderSelection();renderTree()}if(preview){project=JSON.parse(drag.before);renderStage()}else{undo.push(drag.before);redo=[];save();updateStatus()}}drag=null}
 document.addEventListener('pointermove',moveDrag);document.addEventListener('pointerup',endDrag);document.addEventListener('pointercancel',endDrag);
 function propCategory(k){if(['CornerRadius','Thickness','Color','Transparency','Enabled','BlurRadius'].includes(k))return 'appearance';if(['Position','Size','AnchorPoint','Rotation','ZIndex','LayoutOrder','Visible','ClipsDescendants','AutomaticSize','SizeConstraint','DisplayOrder','CanvasSize','CanvasPosition','ScrollingDirection','AutomaticCanvasSize'].includes(k))return 'placement';if(k.startsWith('Text')||['Font','RichText','PlaceholderText','PlaceholderColor3','MultiLine','ClearTextOnFocus','LineHeight'].includes(k))return 'text';if(k.startsWith('Image')||['ScaleType','TileSize','SliceScale','HoverImage','PressedImage','Video','Playing','Looped','Volume','TimePosition'].includes(k))return 'assets';if(k.startsWith('Background')||k.startsWith('Border')||k.startsWith('Group')||k==='ScrollBarImageColor3')return 'appearance';return 'settings'}
 function vectorField(key,d,value){let labels={udim2:['XS','XO','YS','YO'],udim:['S','O'],vector2:['X','Y'],colorseq:['A','B'],numseq:['A','B']}[d.type];return '<div class="prop-vector"><label>'+esc(key)+'</label><div class="vector-grid">'+labels.map((l,i)=>'<div class="vector-cell"><span>'+l+'</span><input data-key="'+esc(key)+'" data-index="'+i+'" type="'+(d.type==='colorseq'?'color':'number')+'" '+(d.type==='colorseq'?'style="padding-left:24px"': 'step="'+(d.type==='udim2'&&i%2===0||d.type==='udim'&&i===0||d.type==='numseq'?'.01':'any')+'"')+' value="'+esc(value[i])+'" aria-label="'+esc(key+' '+l)+'"></div>').join('')+'</div></div>'}

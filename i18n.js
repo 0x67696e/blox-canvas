@@ -179,7 +179,7 @@ const UI_MESSAGES = {
   helpTitle: ["Using Blox Canvas","Blox Canvas の使い方"],
   helpDesc: ["Design and test a Roblox interface in your browser.","Roblox Studio の UI をブラウザで設計・確認できます。"],
   helpComponents: ["Click a component to add it. Select a parent in Layers to add the new component as its child.","コンポーネントをクリックして追加します。階層で親要素を選択すると、その子として配置できます。"],
-  helpCanvas: ["Drag layers to move them. Drag a corner to resize, or edit exact values in Properties.","キャンバスで要素をドラッグして位置調整、四隅をドラッグしてサイズ変更。プロパティで正確な値や色を変更できます。"],
+  helpCanvas: ["Drag layers to move them. Drag an edge or corner to resize, or edit exact values in Properties.","キャンバスで要素をドラッグして位置調整、辺や四隅をドラッグしてサイズ変更。プロパティで正確な値や色を変更できます。"],
   helpSize: ["For Position and Size, XS and YS are relative to the parent. XO and YO are offsets in pixels. Switch device sizes to check the layout.","Position・Size の XS/YS は親のサイズに対する割合、XO/YO はピクセルです。スマホやデスクトップサイズで確認できます。"],
   helpFx: ["Use modifiers to style layers. Select a GUI object and open FX to add a preset, then test it in Preview.","装飾・レイアウトで UI を調整できます。GUI を選んで FX からプリセットを追加し、プレビューで動きを確認してください。"],
   helpExport: ["Export Luau for Studio, project JSON, or an AI prompt. Import accepts Blox Canvas projects and Roblox instance trees.","Luau、プロジェクト JSON、AI 用プロンプトを書き出せます。インポートでは Blox Canvas 形式と Roblox の階層形式の JSON に対応しています。"],
