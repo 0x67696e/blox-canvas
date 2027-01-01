@@ -1,6 +1,18 @@
 "use strict";
 // Effect presets are data rather than executable project-supplied scripts.
 const FX_PRESETS=[
+ {id:'ghost',cat:'decorative',icon:'◈',static:true},
+ {id:'hoverTilt',cat:'interaction',icon:'↻',group:'rotation',trigger:'hover',duration:.2,strength:7,min:1,max:35,unit:'°',easing:'Back'},
+ {id:'echoes',cat:'decorative',icon:'≋',static:true},
+ {id:'dropIn',cat:'entrance',icon:'↓',group:'position',trigger:'onLoad',duration:.72,strength:72,min:4,max:320,unit:'px',easing:'Bounce'},
+ {id:'extrusion',cat:'decorative',icon:'▰',static:true},
+ {id:'hoverLift',cat:'interaction',icon:'↑',group:'position',trigger:'hover',duration:.18,strength:8,min:1,max:80,unit:'px',easing:'Quad'},
+ {id:'splitInk',cat:'decorative',icon:'A',static:true},
+ {id:'turnIn',cat:'entrance',icon:'⤴',group:'rotation',trigger:'onLoad',duration:.48,strength:22,min:1,max:180,unit:'°',easing:'Back'},
+ {id:'sticker',cat:'decorative',icon:'✦',static:true},
+ {id:'sway',cat:'loop',icon:'↔',group:'position',trigger:'loop',duration:1.2,strength:12,min:1,max:120,unit:'px',easing:'Sine'},
+ {id:'arcade',cat:'decorative',icon:'★',static:true},
+ {id:'porcelain',cat:'decorative',icon:'◇',static:true},
  {id:'buttonResponse',cat:'interaction',icon:'✦',group:'scale',trigger:'hoverPress',duration:.16,strength:7,min:1,max:35,unit:'%',easing:'Quad'},
  {id:'hoverScale',cat:'interaction',icon:'↗',group:'scale',trigger:'hover',duration:.18,strength:6,min:1,max:35,unit:'%',easing:'Quad'},
  {id:'pressScale',cat:'interaction',icon:'⊙',group:'scale',trigger:'press',duration:.12,strength:8,min:1,max:45,unit:'%',easing:'Quad'},
@@ -41,7 +53,7 @@ function fxNormalize(list){
 }
 function defaultFx(preset){return fxNormalize([{preset}])[0]}
 function selectedGui(){let o=active();while(o&&!isGui(o.type))o=get(o.parent);return o}
-function putModifier(o,type,props){let node=childOf(o.id).find(c=>c.type===type);if(!node){node=make(type,type,o.id,props);project.nodes.push(node)}else Object.assign(node.props,clone(props));return node}
+function putModifier(o,type,props){let node=childOf(o.id).findLast(c=>c.type===type);if(!node){node=make(type,type,o.id,props);project.nodes.push(node)}else Object.assign(node.props,clone(props));return node}
 function applyStatic(o,id){
  const put=(t,p)=>putModifier(o,t,p);
  const stroke=(c,t=1,tr=0)=>put('UIStroke',{Color:c,Thickness:t,Transparency:tr,Enabled:true,ApplyStrokeMode:'Border'});
@@ -49,6 +61,16 @@ function applyStatic(o,id){
  const gradient=(a,b,r)=>put('UIGradient',{Color:[a,b],Transparency:[0,0],Rotation:r,Enabled:true});
  const shadow=(c,blur,offset,tr)=>put('UIShadow',{Color:c,BlurRadius:[0,blur],Offset:[0,0,0,offset],Transparency:tr,Enabled:true,Mode:'Shape',Inset:false});
  switch(id){
+ case 'ghost':case 'echoes':case 'extrusion':case 'splitInk':case 'sticker':
+  o.backFx={kind:id,...backStyles[id]};break;
+ case 'arcade':
+  o.props.BackgroundColor3='#ffffff';o.props.BackgroundTransparency=0;
+  corner(0,12);stroke('#351755',3);gradient('#f770b6','#8833db',90);
+  o.backFx={kind:'extrusion',...backStyles.extrusion};break;
+ case 'porcelain':
+  o.props.BackgroundColor3='#ffffff';o.props.BackgroundTransparency=0;
+  corner(0,18);stroke('#ffffff',2,.12);gradient('#ffffff','#c7dbff',65);shadow('#28346b',18,8,.65);
+  if(TEXT_TYPES.has(o.type))o.props.TextColor3='#192651';break;
  case 'round':corner(.5,0);break;
  case 'softShadow':shadow('#000000',16,8,.48);break;
  case 'neon':stroke('#a995ff',2,0);shadow('#8f6dff',22,0,.35);break;
@@ -67,11 +89,11 @@ function addFx(o,id){
 const fxName=(preset,language=uiLanguage)=>translateUi('fxName_'+preset.id,{},language);
 const fxDescription=preset=>translateUi('fxDesc_'+preset.id);
 function fxIcon(p){return '<span class="fx-glyph" aria-hidden="true">'+esc(p.icon)+'</span>'}
-function fxGallery(){
+function fxGallery(initial='all',preferred){
  const original=selectedGui();
- let candidates=project.nodes.filter(o=>isGui(o.type)),targetId=original?.id||candidates[0]?.id||'',filter='all',query='';
+ let candidates=project.nodes.filter(o=>isGui(o.type)),targetId=preferred||original?.id||candidates[0]?.id||'',filter=typeof initial==='string'?initial:'all',query='';
  modal(translateUi('fxTitle'),translateUi('fxDesc'),'<div class="fx-target-row"><div class="fx-target"><label class="fx-label" for="fxTarget">' + esc(translateUi('fxTarget')) + '</label><select id="fxTarget">'+(candidates.length?candidates.map(o=>'<option value="'+esc(o.id)+'" '+(o.id===targetId?'selected':'')+'>'+esc(o.name)+' · '+esc(o.type)+'</option>').join(''):'<option value="">' + esc(translateUi('fxNoTarget')) + '</option>')+'</select></div><div class="search fx-search"><span aria-hidden="true">⌕</span><input id="fxSearch" type="search" placeholder="' + esc(translateUi('fxSearch')) + '" aria-label="' + esc(translateUi('fxSearchLabel')) + '"></div></div><div class="fx-tabs" id="fxTabs"></div><div class="fx-gallery-grid" id="fxGalleryGrid"></div><p class="fx-footnote">' + esc(translateUi('fxReplaceNote')) + '</p>');
- $('fxTabs').innerHTML=['all','interaction','entrance','loop','decorative'].map(c=>'<button data-fx-tab="'+c+'">'+esc(translateUi(c))+'</button>').join('');
+ $('fxTabs').innerHTML=['all','mine','decorative','interaction','entrance','loop'].map(c=>'<button data-fx-tab="'+c+'">'+esc(translateUi(c))+'</button>').join('');
   $('fxTabs').querySelectorAll('button').forEach(b=>b.onclick=()=>{filter=b.dataset.fxTab;renderGallery()});
  const renderGallery=()=>{
   for(const tab of $('fxTabs').children){
@@ -79,11 +101,13 @@ function fxGallery(){
    tab.classList.toggle('active',current);
    tab.setAttribute('aria-pressed',current);
   }
+  if(filter==='mine'){showLibrary(targetId,query,renderGallery);return}
   let existing=get(targetId)?.effects||[];
   let items=FX_PRESETS.filter(p=>(filter==='all'||p.cat===filter)&&(!query||[fxName(p,'en'),fxName(p,'ja'),fxDescription(p)].join(' ').toLowerCase().includes(query)));
   $('fxGalleryGrid').innerHTML=items.map(p=>'<article class="fx-gallery-card"><div class="fx-gallery-visual fx-visual-'+p.id+'"><div class="fx-demo-object" aria-hidden="true"><span>'+esc(p.icon)+'</span></div><span class="fx-trigger-tag">'+esc(translateUi(p.static?'staticEffect':p.trigger))+'</span></div><div class="fx-gallery-info"><div><strong>'+esc(fxName(p))+'</strong><small>'+esc(fxDescription(p))+'</small></div><button class="fx-add" aria-label="'+esc(translateUi(existing.some(f=>f.preset===p.id)?'fxAlreadyApplied':'add')+' · '+fxName(p))+'" data-fx-add="'+p.id+'" '+(!targetId||existing.some(f=>f.preset===p.id)?'disabled':'')+'>'+esc(translateUi(existing.some(f=>f.preset===p.id)?'fxAlreadyApplied':'add'))+'</button></div></article>').join('')||'<div class="inspector-empty">' + esc(translateUi('fxNoResults')) + '</div>';
-  $('fxGalleryGrid').querySelectorAll('[data-fx-add]').forEach(b=>b.onclick=()=>{const id=b.dataset.fxAdd,o=get(targetId);if(addFx(o,id)){closeModal();if(!reduceMotion.matches&&!FX_BY_ID[id].static)requestAnimationFrame(()=>demoFx(o,id));}});
+  $('fxGalleryGrid').querySelectorAll('[data-fx-add]').forEach(b=>b.onclick=()=>{const id=b.dataset.fxAdd,o=get(targetId);if(addFx(o,id)){closeModal();if(Object.hasOwn(backStyles,id)||id==='arcade')focusBackPanel();if(!reduceMotion.matches&&!FX_BY_ID[id].static)requestAnimationFrame(()=>demoFx(o,id));}});
  };
+ bindLibraryActions(()=>targetId);
  $('fxTarget').onchange=e=>{targetId=e.target.value;renderGallery()};$('fxSearch').oninput=e=>{query=e.target.value.trim().toLowerCase();renderGallery()};renderGallery();
 }
 function fxInspectorHTML(o){
@@ -94,10 +118,11 @@ function fxInspectorHTML(o){
   const numberField=(k,label,val,min,max,step)=>'<label class="fx-field"><span>'+label+'</span><input type="number" data-fx-field="'+k+'" min="'+min+'" max="'+max+'" step="'+step+'" value="'+esc(val)+'"></label>';
   return '<details class="fx-applied-card" data-fx-preset="'+p.id+'" open><summary>'+fxIcon(p)+'<span class="fx-applied-title">'+esc(fxName(p))+'<small>'+esc(translateUi(p.trigger))+'</small></span><span class="fx-enabled-status '+(f.enabled?'on':'')+'">'+(esc(translateUi(f.enabled?'fxOn':'fxOff')))+'</span></summary><div class="fx-settings"><div class="fx-controls"><label class="fx-toggle"><input type="checkbox" data-fx-field="enabled" '+(f.enabled?'checked':'')+'> ' + esc(translateUi('enabled')) + '</label><button data-fx-demo="'+p.id+'" title="' + esc(translateUi('testAnimation')) + '">▶ ' + esc(translateUi('play')) + '</button><button data-fx-remove="'+p.id+'" title="' + esc(translateUi('removeEffect')) + '" aria-label="' + esc(translateUi('removeEffect')) + '" class="danger">×</button></div><div class="fx-fields">'+numberField('duration',translateUi('duration'),f.duration,.06,20,.01)+numberField('delay',translateUi('delay'),f.delay,0,10,.05)+(p.strength!==undefined?numberField('strength',translateUi('strength',{unit:p.unit}),f.strength,p.min,p.max,1):'')+(p.color?'<label class="fx-field"><span>' + esc(translateUi('color')) + '</span><input type="color" data-fx-field="color" value="'+esc(f.color)+'"></label>':'')+'<label class="fx-field fx-field-wide"><span>' + esc(translateUi('easing')) + '</span><select data-fx-field="easing">'+FX_EASINGS.map(v=>'<option '+(v===f.easing?'selected':'')+'>'+v+'</option>').join('')+'</select></label></div></div></details>'
  }).join('');
- return '<div class="fx-inspector"><div class="fx-inspector-head"><div>' + esc(translateUi('animations')) + '<span class="badge">'+list.length+'</span></div><button id="fxInspectorAdd" title="' + esc(translateUi('choosePreset')) + '" aria-label="' + esc(translateUi('choosePreset')) + '">＋</button></div>'+(body||'<p class="fx-empty-text">' + esc(translateUi('fxEmpty')) + '</p>')+'<button id="fxInspectorGallery" class="fx-inspector-add">' + esc(translateUi('addPreset')) + '</button>'+(list.length?'<button id="fxTryAll" class="fx-try-all">▶ ' + esc(translateUi('playAll')) + '</button>':'')+'</div>';
+ return '<div class="fx-inspector">'+backPanel(o)+'<div class="fx-inspector-head"><div>' + esc(translateUi('animations')) + '<span class="badge">'+list.length+'</span></div><button id="fxInspectorAdd" title="' + esc(translateUi('choosePreset')) + '" aria-label="' + esc(translateUi('choosePreset')) + '">＋</button></div>'+(body||'<p class="fx-empty-text">' + esc(translateUi('fxEmpty')) + '</p>')+'<button id="fxInspectorGallery" class="fx-inspector-add">' + esc(translateUi('addPreset')) + '</button>'+(list.length?'<button id="fxTryAll" class="fx-try-all">▶ ' + esc(translateUi('playAll')) + '</button>':'')+'</div>';
 }
 function bindFxInspector(o){
  const add=$('fxInspectorAdd');if(!add)return;
+ bindBack(o);
  add.onclick=fxGallery;$('fxInspectorGallery').onclick=fxGallery;
  if($('fxTryAll'))$('fxTryAll').onclick=()=>demoFx(o);
  $('inspector').querySelectorAll('[data-fx-preset]').forEach(card=>{
@@ -133,6 +158,23 @@ function fxPlayback(el,o,fx,mode='preview'){
  const id=fx.preset,d=fx.duration,s=fx.strength||0,loop=mode==='preview'?Infinity:2,manual=mode==='demo';
  const animate=(frames,opts={})=>fxAnim(el,frames,fx,{...(manual?{fill:'none'}:{}),...opts});
  switch(id){
+ case 'hoverTilt':case 'hoverLift':{
+  const tilt=id==='hoverTilt',key=tilt?'rotate':'translate';
+  const rest=tilt?'0deg':'0px 0px',goal=tilt?s+'deg':'0px -'+s+'px';
+  if(manual){animate([{[key]:rest},{[key]:goal},{[key]:rest}],{duration:d*2000});break}
+  let last;
+  const play=value=>{
+   const current=getComputedStyle(el)[key];
+   last?.cancel();
+   last=animate([{[key]:current==='none'?rest:current},{[key]:value}],{fill:'forwards'});
+  };
+  el.addEventListener('pointerenter',()=>play(goal));
+  el.addEventListener('pointerleave',()=>play(rest));
+  break;
+ }
+ case 'dropIn':animate([{translate:'0 -'+s+'px'},{translate:'0 0'}]);break;
+ case 'turnIn':animate([{rotate:'-'+s+'deg'},{rotate:'0deg'}]);break;
+ case 'sway':animate([{translate:'0 0'},{translate:s+'px 0'}],{iterations:manual?4:Infinity,direction:'alternate'});break;
  case 'buttonResponse':{
   const up=1+s/100,down=1-s/100;
   if(manual){animate([{scale:'1'},{scale:String(up),offset:.3},{scale:String(down),offset:.6},{scale:'1'}],{duration:d*3000});break}
@@ -232,9 +274,23 @@ function fxSource(o){
  for(const f of effects){
   const id=f.preset,p=FX_BY_ID[id],t=fnum(f.duration),delay=fnum(f.delay),e=f.easing,s=f.strength||0,c=f.color?colorLua(f.color):'Color3.new(1, 1, 1)';
   const T=(obj,goal,repeat=0,reverse=false,di='Out')=>call(obj,t,e,di,goal,delay,repeat,reverse);
-  lines.push('', '-- '+p.english,'do');
+  lines.push('', '-- '+fxName(p,'en'),'do');
   let body=[];
   switch(id){
+   case 'hoverTilt':case 'hoverLift':{
+     const key=id==='hoverTilt'?'Rotation':'Position';
+     const delta=id==='hoverTilt'?fnum(s):'UDim2.fromOffset(0, -'+fnum(s)+')';
+     body=['local base = gui.'+key,'local motion','local function update(value)','    if motion then motion:Cancel() end',
+       '    motion = '+T('gui','{'+key+' = value}'),'end',
+       'local function enter() update(base + '+delta+') end','local function leave() update(base) end',
+       'gui.MouseEnter:Connect(enter)','gui.MouseLeave:Connect(leave)','gui.SelectionGained:Connect(enter)','gui.SelectionLost:Connect(leave)'];break;
+   }
+   case 'dropIn':
+     body=['local base = gui.Position','gui.Position = base - UDim2.fromOffset(0, '+fnum(s)+')',T('gui','{Position = base}')];break;
+   case 'turnIn':
+     body=['local base = gui.Rotation','gui.Rotation = base - '+fnum(s),T('gui','{Rotation = base}')];break;
+   case 'sway':
+     body=['local base = gui.Position',T('gui','{Position = base + UDim2.fromOffset('+fnum(s)+', 0)}',-1,true,'InOut')];break;
    case 'buttonResponse':
      body=['local scale = uiScale()','local base = scale.Scale','local hovered = false','local down','local motion','local function update()','    if motion then motion:Cancel() end','    local factor = down and '+fnum(1-s/100)+' or (hovered and '+fnum(1+s/100)+' or 1)','    motion = '+T('scale','{Scale = base * factor}'),'end','gui.MouseEnter:Connect(function() hovered = true; update() end)','gui.MouseLeave:Connect(function() hovered = false; update() end)','gui.SelectionGained:Connect(function() hovered = true; update() end)','gui.SelectionLost:Connect(function() hovered = false; update() end)','gui.InputBegan:Connect(function(input)','    if not down and isPress(input) then down = input; update() end','end)','UserInputService.InputEnded:Connect(function(input)','    if down and (input == down or (input.UserInputType == Enum.UserInputType.MouseButton1 and down.UserInputType == input.UserInputType)) then down = nil; update() end','end)'];break;
    case 'hoverScale':

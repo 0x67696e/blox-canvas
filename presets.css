@@ -1,0 +1,44 @@
+.back-copy,.back-copy * {pointer-events:none!important;user-select:none}
+.back-card .fx-settings {padding:10px}
+#removeBack {margin-top:10px;width:100%}
+.library-actions,.recipe>div:last-child,.fx-tabs {display:flex;flex-wrap:wrap;gap:7px}
+.library-actions {margin-top:14px}
+.library-actions button,.recipe button {font-size:12px}
+.library-actions button:first-child,.recipe button:first-child {color:#ede8ff;background:#393054;border-color:#67549d}
+.library-actions button:hover,.recipe button:hover {border-color:var(--primary)}
+.recipe {padding:12px;display:flex;flex-direction:column;gap:10px;border:1px solid var(--border);border-radius:10px;background:var(--panel2);overflow-wrap:anywhere;min-width:0}
+.recipe small {flex:1;color:var(--muted);line-height:1.6}
+.recipe button {flex:1;padding-inline:6px}
+.recipe-sample {background:linear-gradient(120deg,var(--swatch),#141527);height:8px;border-radius:8px}
+.recipe-label,.recipe-choice {display:flex;gap:9px;margin-top:15px;align-items:center}
+.recipe-label {flex-direction:column;align-items:stretch}
+.recipe-choice {cursor:pointer;min-height:32px}
+.recipe-choice input {accent-color:var(--primary);width:17px;height:17px}
+.recipe-label textarea {resize:vertical;overflow-wrap:anywhere}
+#recipeReview,.library-empty {overflow-wrap:anywhere}
+.library-empty {grid-column:1/-1;padding:22px;text-align:center;color:var(--muted)}
+.fx-visual-ghost::before,.fx-visual-sticker::before {
+ content:"";position:absolute;inset:auto;opacity:1;width:88px;height:54px;border-radius:14px;background:#ae9dff4d;box-shadow:0 0 28px #a08aff22
+}
+.fx-visual-sticker::before {width:74px;height:47px;border-radius:12px;background:white}
+.fx-visual-echoes .fx-demo-object {box-shadow:-7px 5px #927cff90,-14px 10px #927cff60,-21px 15px #927cff30}
+.fx-visual-extrusion .fx-demo-object {box-shadow:0 7px #513491}
+.fx-visual-splitInk .fx-demo-object {box-shadow:-4px 0 #ff478b,4px 0 #43e8ff}
+.fx-visual-arcade .fx-demo-object {background:linear-gradient(#f770b6,#8833db);border:2px solid #351755;box-shadow:0 6px #462579}
+.fx-visual-porcelain .fx-demo-object {background:linear-gradient(165deg,white,#c7dbff);border:2px solid white;color:#192651;box-shadow:0 6px 15px #a7c7ff44}
+@media(prefers-reduced-motion:no-preference){
+ .fx-gallery-card:is(:hover,:focus-within) .fx-visual-hoverLift .fx-demo-object {transform:translateY(-9px)}
+ .fx-gallery-card:is(:hover,:focus-within) .fx-visual-hoverTilt .fx-demo-object {transform:rotate(10deg)}
+ .fx-gallery-card:is(:hover,:focus-within) .fx-visual-turnIn .fx-demo-object {animation:turn-in 1s 2}
+ .fx-gallery-card:is(:hover,:focus-within) .fx-visual-dropIn .fx-demo-object {animation:drop-in 1s 2}
+ .fx-gallery-card:is(:hover,:focus-within) .fx-visual-sway .fx-demo-object {animation:drift 1s ease-in-out 4 alternate}
+}
+@keyframes turn-in {from{transform:rotate(-30deg)}60%{transform:rotate(7deg)}}
+@keyframes drop-in {from{transform:translateY(-65px)}45%,80%,100%{transform:translateY(0)}62%{transform:translateY(-16px)}90%{transform:translateY(-5px)}}
+@keyframes drift {to{transform:translateX(17px)}}
+@media(max-width:520px){
+ .fx-tabs button {flex:1;padding-inline:6px}
+ .library-actions button {flex:1;white-space:normal}
+ .recipe-label input {max-width:100%}
+ .fx-gallery-grid {grid-template-columns:1fr}
+}
