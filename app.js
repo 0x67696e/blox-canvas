@@ -12,7 +12,7 @@ let project,selected=null,undo=[],redo=[],collapsed=new Set(),grid=true,snap=tru
 const childOf=id=>project.nodes.filter(o=>o.parent===id);
 const get=id=>project.nodes.find(o=>o.id===id);
 const active=()=>get(selected);
-const classIcon=t=>'<span aria-hidden="true" class="class-icon '+(SCHEMA[t]?.group==='layouts'?'layout':isModifier(t)?'modifier':isRoot(t)||!isGui(t)?'other':'')+'">'+esc(SCHEMA[t]?.icon||'◆')+'</span>';
+const classIcon=t=>'<span aria-hidden="true" class="class-icon '+(SCHEMA[t]?.group==='layouts'?'layout':isModifier(t)?'modifier':isRoot(t)||!isGui(t)?'other':'')+'">'+icon(t==='ImageButton'?'ImageLabel':t)+'</span>';
 const propPos=(x,y)=>[0,x,0,y],propSize=(x,y)=>[0,x,0,y];
 const textP=(text,size=18,fg='#f4f5fb',extra={})=>({Text:text,TextSize:size,TextColor3:fg,BackgroundTransparency:1,...extra});
 function template(which='adventure'){
@@ -42,29 +42,29 @@ function template(which='adventure'){
   for(let i=0;i<3;i++){let card=frame('Item'+(i+1),shop,propPos(24+i*177,72),propSize(163,260),'#20334b');corner(card,12);let art=frame('ItemIcon',card,propPos(15,13),propSize(133,104),colors[i],.2);corner(art,10);label('Art',art,propPos(0,0),[1,0,1,0],['◇','✧','▤'][i],54,'#ffffff');label('ItemName',card,propPos(7,134),propSize(149,46),names[i],15,'#e9efff',{Font:'GothamBold',TextWrapped:true});btn('Buy',card,propPos(13,207),propSize(137,36),['250','450','600'][i]+' COINS','#655eaf')}
   return p;
  }
- const accent='#d5ed9b', surface='#17221b', lineColor='#485b4d', secondary='#29382c';
+ const accent='#bba7ff', surface='#17182f', lineColor='#565579', secondary='#30314f';
  const left={TextXAlignment:'Left',Font:'GothamBold'};
  const status=frame('PlayerStatus',root,[0,26,0,24],propSize(206,48),surface,.04);
- corner(status,4);stroke(status,lineColor);
- label('Level',status,propPos(12,5),propSize(182,19),'LEVEL 12  /  EXPLORER',11,'#d1decf',left);
+ corner(status,10);stroke(status,lineColor);
+ label('Level',status,propPos(12,5),propSize(182,19),'LEVEL 12  /  EXPLORER',11,'#ebeaff',left);
  const track=frame('ProgressTrack',status,propPos(12,32),propSize(182,4),secondary);
  frame('ProgressFill',track,propPos(0,0),[.65,0,1,0],accent);
  const coins=frame('Coins',root,[1,-26,0,24],propSize(118,36),surface,.04);
- coins.props.AnchorPoint=[1,0];corner(coins,4);stroke(coins,lineColor);
- label('Amount',coins,propPos(0,0),[1,0,1,0],'◆  1,250',14,'#e5d7a9',{Font:'GothamBold'});
- const menu=frame('MenuPanel',root,[.5,0,.5,20],propSize(388,282),surface,.02);
- menu.props.AnchorPoint=[.5,.5];corner(menu,5);stroke(menu,lineColor);
+ coins.props.AnchorPoint=[1,0];corner(coins,12);stroke(coins,lineColor);
+ label('Amount',coins,propPos(0,0),[1,0,1,0],'◆  1,250',14,'#ffda91',{Font:'GothamBold'});
+ const menu=frame('MenuPanel',root,[.5,0,.5,20],propSize(388,282),surface,.06);
+ menu.props.AnchorPoint=[.5,.5];corner(menu,18);stroke(menu,lineColor);
  label('Eyebrow',menu,propPos(25,23),propSize(338,20),'EXPEDITION 07',13,accent,left);
- label('Heading',menu,propPos(24,48),propSize(338,57),'ADVENTURE',42,'#f2f4ea',left);
- label('Subtitle',menu,propPos(25,106),propSize(338,27),'Discover a world beyond the horizon.',15,'#c3cfc3',{TextXAlignment:'Left'});
+ label('Heading',menu,propPos(24,48),propSize(338,57),'ADVENTURE',42,'#ffffff',left);
+ label('Subtitle',menu,propPos(25,106),propSize(338,27),'Discover a world beyond the horizon.',15,'#cecee5',{TextXAlignment:'Left'});
  frame('Divider',menu,propPos(25,150),propSize(338,1),lineColor);
  const menuButton=(name,x,y,w,text,color,foreground)=>{
   const button=add('TextButton',name,menu,{Position:propPos(x,y),Size:propSize(w,40),Text:text,TextSize:15,Font:'GothamBold',BackgroundColor3:color,TextColor3:foreground});
-  corner(button,3);
+  corner(button,9);
  };
- menuButton('PlayButton',25,167,338,'START GAME  →',accent,'#202a17');
- menuButton('InventoryButton',25,218,164,'INVENTORY',secondary,'#edf3e7');
- menuButton('SettingsButton',199,218,164,'SETTINGS',secondary,'#edf3e7');
+ menuButton('PlayButton',25,167,338,'START GAME  →',accent,'#21183c');
+ menuButton('InventoryButton',25,218,164,'INVENTORY',secondary,'#f5f4ff');
+ menuButton('SettingsButton',199,218,164,'SETTINGS',secondary,'#f5f4ff');
  return p;
 }
 function normalize(data){
@@ -105,7 +105,7 @@ function renderTree(){
  const previousIndex=row && [...$('tree').children].indexOf(row);
  let out='';
  function walk(o,depth){let ch=childOf(o.id),expanded=!collapsed.has(o.id);
- out+='<div class="tree-row '+(o.id===selected?'selected':'')+'" data-id="'+esc(o.id)+'" draggable="true" style="padding-left:'+Math.min(7+depth*15,100)+'px" title="'+esc(o.type)+'"><button class="tree-toggle" aria-label="' + esc(translateUi('toggleLayer',{name:o.name})) + '" aria-expanded="'+expanded+'" data-toggle="'+esc(o.id)+'" '+(!ch.length?'style="visibility:hidden"':'')+'>'+ (expanded?'⌄':'›')+'</button><button class="layer-select" aria-pressed="'+(o.id===selected)+'" title="'+esc(o.name+' · '+o.type)+'">'+classIcon(o.type)+'<span class="tree-name">'+esc(o.name||o.type)+'</span>'+((o.effects||[]).some(f=>f.enabled)?'<span class="tree-fx" role="img" aria-label="' + esc(translateUi('hasAnimation')) + '" title="' + esc(translateUi('hasAnimation')) + '">✦</span>':'')+'<span class="tree-type">'+esc(o.type)+'</span></button></div>';
+ out+='<div class="tree-row '+(o.id===selected?'selected':'')+'" data-id="'+esc(o.id)+'" draggable="true" style="padding-left:'+Math.min(7+depth*15,100)+'px" title="'+esc(o.type)+'"><button class="tree-toggle" aria-label="' + esc(translateUi('toggleLayer',{name:o.name})) + '" aria-expanded="'+expanded+'" data-toggle="'+esc(o.id)+'" '+(!ch.length?'style="visibility:hidden"':'')+'>'+ icon(expanded?'down':'right')+'</button><button class="layer-select" aria-pressed="'+(o.id===selected)+'" title="'+esc(o.name+' · '+o.type)+'">'+classIcon(o.type)+'<span class="tree-name">'+esc(o.name||o.type)+'</span>'+((o.effects||[]).some(f=>f.enabled)?'<span class="tree-fx" role="img" aria-label="' + esc(translateUi('hasAnimation')) + '" title="' + esc(translateUi('hasAnimation')) + '">✦</span>':'')+'<span class="tree-type">'+esc(o.type)+'</span></button></div>';
  if(expanded)ch.forEach(c=>walk(c,depth+1))
  }
  project.nodes.filter(o=>!o.parent).forEach(o=>walk(o,0));$('tree').innerHTML=out||'<div class="inspector-empty">' + esc(translateUi('layersEmpty')) + '</div>';$('nodeCount').textContent=project.nodes.length;
@@ -208,7 +208,8 @@ const reduceMotion=matchMedia('(prefers-reduced-motion: reduce)');
 reduceMotion.addEventListener('change',()=>{if(preview)renderStage()});
 function renderStage(){
  const area=$('stageArea'),stage=$('stage'),content=$('stageContent'),w=project.width,h=project.height;
- let fit=Math.min((Math.max(100,area.clientWidth-60))/w,(Math.max(100,area.clientHeight-68))/h,1.5);scale=Math.max(.05,fit*zoomFactor);
+ const padX=narrowEditor.matches?28:60, padY=narrowEditor.matches?48:68;
+ let fit=Math.min(Math.max(100,area.clientWidth-padX)/w,Math.max(100,area.clientHeight-padY)/h,1.5);scale=Math.max(.05,fit*zoomFactor);
  stage.style.width=w*scale+'px';stage.style.height=h*scale+'px';stage.className='stage '+bg;
  area.classList.toggle('zoomed',zoomFactor>1);area.style.backgroundImage=grid&&!preview?'':'none';
  content.style.width=w+'px';content.style.height=h+'px';content.style.transform='scale('+scale+')';content.innerHTML='';
@@ -392,7 +393,7 @@ $('device').onchange=e=>{let v=e.target.value;if(v==='custom'){updateStatus();mo
 document.querySelectorAll('[data-bg]').forEach(b=>b.onclick=()=>{bg=b.dataset.bg;document.querySelectorAll('[data-bg]').forEach(v=>{v.classList.toggle('active',v===b);v.setAttribute('aria-pressed',v===b)});renderStage()});
 function renderViewLabels(){
  $('previewLabel').textContent=translateUi(preview?'exitPreview':'preview');
- $('previewIcon').textContent=preview?'■':'▶';
+ $('previewIcon').innerHTML=icon(preview?'stop':'play');
  $('modeLabel').textContent=translateUi(preview?'previewMode':'designMode');
 }
 function togglePreview(){
@@ -409,8 +410,24 @@ $('stage').ondragover=e=>{e.preventDefault();e.dataTransfer.dropEffect='copy'};
 $('stage').ondrop=e=>{e.preventDefault();let t=e.dataTransfer.getData('application/blox-type');if(t){let parent=e.target.closest('[data-gui]')?.dataset.gui||project.nodes.find(o=>isRoot(o.type))?.id;addNode(t,parent,{x:e.clientX,y:e.clientY})}};
 document.addEventListener('keydown',e=>{if(e.isComposing)return;if(e.key==='Escape'){if(!$('modal').hidden)closeModal();else if(preview)togglePreview();else select(null);return}if(e.target.matches('input,textarea,select')||!$('modal').hidden||preview)return;let ctrl=e.ctrlKey||e.metaKey,k=e.key.toLowerCase();if(ctrl&&k==='z'){e.preventDefault();history(!e.shiftKey)}else if(ctrl&&k==='y'){e.preventDefault();history(false)}else if(ctrl&&k==='d'){e.preventDefault();duplicate()}else if(e.key==='Delete'||e.key==='Backspace'){e.preventDefault();remove()}else if(e.key.startsWith('Arrow')&&!ctrl&&!e.altKey&&(e.target===document.body||e.target===$('workspace')||e.target.closest('.tree-row')?.dataset.id===selected&&e.target.matches('.layer-select'))&&active()&&isGui(active().type)){e.preventDefault();let o=active(),step=e.shiftKey?10:1;change(()=>{o.props.Position[1]+=(e.key==='ArrowRight'?step:e.key==='ArrowLeft'?-step:0);o.props.Position[3]+=(e.key==='ArrowDown'?step:e.key==='ArrowUp'?-step:0)})}});
 let resizeFrame;new ResizeObserver(()=>{cancelAnimationFrame(resizeFrame);resizeFrame=requestAnimationFrame(renderStage)}).observe($('stageArea'));
+// Match the phone reading order to the visual order without duplicating controls.
+const narrowEditor=matchMedia('(max-width: 820px)');
+function arrangePanels(){
+ const editor=document.querySelector('.editor');
+ if(narrowEditor.matches)$('workspace').prepend(editor);
+ else $('propertiesPanel').before(editor);
+}
+arrangePanels();
+narrowEditor.addEventListener('change',arrangePanels);
+document.querySelectorAll('.panel-switch button').forEach(button=>{
+ button.onclick=()=>{
+  $('workspace').dataset.panel=button.dataset.panel;
+  for(const sibling of button.parentElement.children)sibling.setAttribute('aria-pressed',sibling===button);
+ };
+});
 function renderLanguage(){
  localizeDocument();
+ renderEditorIcons();
  $('language').value=uiLanguage;
  renderSaveStatus();
  renderViewLabels();

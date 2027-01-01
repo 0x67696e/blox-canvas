@@ -3,16 +3,20 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width,initial-scale=1">
-  <meta name="theme-color" content="#1c1f1c">
+  <meta name="theme-color" content="#101116">
   <title>Blox Canvas — Roblox UI editor</title>
   <meta name="description" content="Design Roblox UI in your browser and export it as Luau or JSON." data-i18n-content="description">
-  <link rel="stylesheet" href="styles.css?v=3">
+  <link rel="stylesheet" href="styles.css?v=4">
 </head>
 <body>
 <a class="skip" href="#workspace" data-i18n="skip">Skip to Editor</a>
 <header class="app-header">
   <h1 class="sr-only" translate="no">Blox Canvas</h1>
-  <a class="brand" translate="no" href="./" aria-label="Blox Canvas"><span class="brandmark" aria-hidden="true"></span>Blox Canvas</a>
+  <a class="brand" translate="no" href="./" aria-label="Blox Canvas"><svg class="brandmark" aria-hidden="true" viewBox="0 0 32 32">
+    <path fill="#c5b5ff" d="M16 1 30 8.5 16 16 2 8.5Z"/>
+    <path fill="#977aff" d="M2 11 15 18v13L2 24Z"/>
+    <path fill="#7455ed" d="M17 18 30 11v7l-6 3v3l6-3v3l-13 7Z"/>
+  </svg>Blox Canvas</a>
   <div class="project-heading">
     <input id="projectName" name="projectName" autocomplete="off" value="Adventure UI" aria-label="Project name" data-i18n-label="projectName">
     <span id="saveStatus" class="save-status" role="status"><i class="dot" aria-hidden="true"></i><span id="saveLabel" data-i18n="saved">Saved</span></span>
@@ -24,12 +28,12 @@
     </select>
     <button id="helpBtn" class="icon-button" aria-label="Help" title="Help" data-i18n-title="help">?</button>
     <button id="importBtn" data-i18n="import">Import</button>
-    <button class="primary" id="exportBtn"><span data-i18n="export">Export</span><span class="button-icon" aria-hidden="true">↗</span></button>
+    <button class="primary" id="exportBtn"><span data-i18n="export">Export</span></button>
   </div>
 </header>
 <div class="toolbar" role="region" aria-label="Editor tools" data-i18n-label="tools">
   <div class="tools">
-    <button id="newBtn"><span class="button-icon" aria-hidden="true">+</span><span data-i18n="new">New</span></button>
+    <button id="newBtn"><span data-i18n="new">New</span></button>
     <button id="templatesBtn" data-i18n="templates">Templates</button>
     <button id="fxGalleryBtn" aria-label="FX" class="fx-toolbar" title="Animation and effect presets" data-i18n-title="effectPresets">FX</button>
     <span class="separator" aria-hidden="true"></span>
@@ -55,32 +59,37 @@
     <button id="previewBtn" class="preview"><span id="previewIcon" class="button-icon" aria-hidden="true">▶</span><span id="previewLabel" data-i18n="preview">Preview</span></button>
   </div>
 </div>
-<main class="workspace" id="workspace" tabindex="-1">
+<main class="workspace" id="workspace" data-panel="layers" tabindex="-1">
+  <div class="panel-switch" role="group" aria-label="Editor tools" data-i18n-label="tools">
+    <button data-panel="layers" aria-pressed="true" aria-controls="layersPanel" data-i18n="layers">Layers</button>
+    <button data-panel="components" aria-pressed="false" aria-controls="componentsPanel" data-i18n="components">Components</button>
+    <button data-panel="properties" aria-pressed="false" aria-controls="propertiesPanel" data-i18n="properties">Properties</button>
+  </div>
   <aside class="sidebar leftbar" aria-label="Layers and components" data-i18n-label="leftSidebar">
-    <section class="panel hierarchy-panel" aria-labelledby="layersHeading">
+    <section class="panel hierarchy-panel" id="layersPanel" aria-labelledby="layersHeading">
       <div class="panel-head">
         <div><h2 id="layersHeading" data-i18n="layers">Layers</h2><span class="badge" id="nodeCount">0</span></div>
         <button id="rootBtn" class="plain-icon" aria-label="Add ScreenGui" title="Add ScreenGui" data-i18n-title="addRoot">+</button>
       </div>
-      <div id="tree" class="tree"></div>
+      <div id="tree" class="tree" translate="no"></div>
       <div class="tree-footer">
         <span data-i18n="treeHint">Drag to change parent</span>
         <button id="unparentBtn" aria-label="Move to root" title="Move to root" data-i18n-title="moveToRoot">↰</button>
       </div>
     </section>
-    <section class="panel component-panel" aria-labelledby="componentsHeading">
+    <section class="panel component-panel" id="componentsPanel" aria-labelledby="componentsHeading">
       <div class="panel-head">
         <h2 id="componentsHeading" data-i18n="components">Components</h2>
         <button id="fxQuickBtn" class="plain-icon fx-quick" title="Animation and effect presets" aria-label="Animation and effect presets" data-i18n-title="effectPresets">FX</button>
       </div>
-      <div class="search"><span aria-hidden="true">⌕</span><input id="componentSearch" name="componentSearch" autocomplete="off" type="search" placeholder="Find a component…" aria-label="Find a component" data-i18n-placeholder="componentSearch" data-i18n-label="componentSearchLabel"></div>
+      <div class="search"><span id="searchIcon" aria-hidden="true"></span><input id="componentSearch" name="componentSearch" autocomplete="off" type="search" placeholder="Find a component…" aria-label="Find a component" data-i18n-placeholder="componentSearch" data-i18n-label="componentSearchLabel"></div>
       <div class="component-list" id="components"></div>
     </section>
   </aside>
   <section class="editor" aria-label="Canvas" data-i18n-label="canvas">
     <div class="canvas-top">
-      <div class="canvas-document"><span id="canvasName">Adventure UI</span><span class="muted" aria-hidden="true">/</span><span class="muted" id="canvasDim">960 × 540</span></div>
-      <div class="canvas-label"><span id="modeLabel" data-i18n="designMode">Design</span></div>
+      <div class="canvas-document" translate="no"><span id="canvasName">Adventure UI</span><span class="muted" aria-hidden="true">/</span><span class="muted" id="canvasDim">960 × 540</span></div>
+      <div class="canvas-label"><i aria-hidden="true"></i><span id="modeLabel" data-i18n="designMode">Design</span></div>
     </div>
     <div id="stageArea" class="stage-area">
       <div class="stage-wrap" id="stageWrap">
@@ -104,7 +113,7 @@
       </div>
     </div>
   </section>
-  <aside class="sidebar rightbar" aria-labelledby="propertiesHeading">
+  <aside class="sidebar rightbar" id="propertiesPanel" aria-labelledby="propertiesHeading">
     <div class="panel-head inspector-head"><h2 id="propertiesHeading" data-i18n="properties">Properties</h2></div>
     <div id="inspector"></div>
   </aside>
@@ -116,6 +125,7 @@
 <div id="toast" role="status"></div>
 <div id="modal" class="modal" hidden><div class="dialog" role="dialog" aria-modal="true" aria-labelledby="dialogTitle"><div id="modalBody"></div></div></div>
 <input id="fileInput" aria-label="JSON" hidden type="file" accept=".json,application/json">
-<script src="i18n.js?v=2"></script><script src="schema.js?v=2"></script><script src="effects.js?v=3"></script><script src="importer.js?v=2"></script><script src="app.js?v=5"></script>
+<script src="icons.js"></script>
+<script src="i18n.js?v=2"></script><script src="schema.js?v=2"></script><script src="effects.js?v=3"></script><script src="importer.js?v=2"></script><script src="app.js?v=6"></script>
 </body>
 </html>
