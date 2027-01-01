@@ -1,45 +1,118 @@
 <!doctype html>
-<html lang="ja">
+<html lang="en">
 <head>
-<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Blox Canvas — Roblox UI エディター</title>
-<meta name="description" content="Roblox UI をブラウザでデザインして Luau・JSON にエクスポート。">
-<link rel="stylesheet" href="styles.css">
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>Blox Canvas — Roblox UI editor</title>
+  <meta name="description" content="Design Roblox UI in your browser and export it as Luau or JSON." data-i18n-content="description">
+  <link rel="stylesheet" href="styles.css?v=2">
 </head>
 <body>
 <header class="app-header">
-  <div class="brand"><div class="brandmark"><i></i><i></i><i></i><i></i></div><div>Blox<span>Canvas</span><small>UI DESIGNER</small></div></div>
-  <div class="project-heading"><span class="file-icon">▧</span><input id="projectName" value="Adventure UI" aria-label="プロジェクト名"><span id="saveStatus" class="save-status">● 保存済み</span></div>
-  <div class="header-actions"><button id="helpBtn" class="icon-button" title="使い方">?</button><button id="importBtn">インポート</button><button class="primary" id="exportBtn"><span>↗</span> エクスポート</button></div>
+  <a class="brand" href="./" aria-label="Blox Canvas"><span class="brandmark" aria-hidden="true"></span>Blox Canvas</a>
+  <div class="project-heading">
+    <input id="projectName" value="Adventure UI" aria-label="Project name" data-i18n-label="projectName">
+    <span id="saveStatus" class="save-status" role="status"><i class="dot" aria-hidden="true"></i><span id="saveLabel" data-i18n="saved">Saved</span></span>
+  </div>
+  <div class="header-actions">
+    <select id="language" aria-label="Language" data-i18n-label="language">
+      <option value="en" lang="en">English</option>
+      <option value="ja" lang="ja">日本語</option>
+    </select>
+    <button id="helpBtn" class="icon-button" aria-label="Help" title="Help" data-i18n-title="help">?</button>
+    <button id="importBtn" data-i18n="import">Import</button>
+    <button class="primary" id="exportBtn"><span data-i18n="export">Export</span><span class="button-icon" aria-hidden="true">↗</span></button>
+  </div>
 </header>
 <div class="toolbar">
-  <div class="tools"><button id="newBtn" title="新規プロジェクト">＋ 新規</button><button id="templatesBtn">▦ テンプレート</button><button id="fxGalleryBtn" class="fx-toolbar" title="アニメーション・エフェクトのプリセット">✦ FX</button><span class="separator"></span><button id="undoBtn" title="元に戻す Ctrl+Z">↶</button><button id="redoBtn" title="やり直す Ctrl+Y">↷</button><span class="separator"></span><button id="duplicateBtn" title="複製 Ctrl+D">▣</button><button id="deleteBtn" title="削除 Delete">⌫</button></div>
-  <div class="tools view-tools"><button id="gridBtn" class="active" title="グリッド">▦</button><button id="snapBtn" class="active" title="グリッドにスナップ">⌗</button><span class="separator"></span><select id="device" aria-label="デバイス"><option value="960,540">▭ デスクトップ 16:9</option><option value="1280,720">▭ HD 1280×720</option><option value="844,390">▭ スマホ 横</option><option value="390,844">▯ スマホ 縦</option><option value="768,1024">▯ タブレット</option><option value="1920,1080">▭ Full HD</option><option value="custom">カスタム</option></select><button id="previewBtn" class="preview"><span>▶</span> プレビュー</button></div>
+  <div class="tools">
+    <button id="newBtn"><span class="button-icon" aria-hidden="true">+</span><span data-i18n="new">New</span></button>
+    <button id="templatesBtn" data-i18n="templates">Templates</button>
+    <button id="fxGalleryBtn" class="fx-toolbar" title="Animation and effect presets" data-i18n-title="effectPresets">FX</button>
+    <span class="separator" aria-hidden="true"></span>
+    <button id="undoBtn" class="icon-button" aria-label="Undo (Ctrl+Z)" title="Undo (Ctrl+Z)" data-i18n-title="undo">↶</button>
+    <button id="redoBtn" class="icon-button" aria-label="Redo (Ctrl+Y)" title="Redo (Ctrl+Y)" data-i18n-title="redo">↷</button>
+    <span class="separator" aria-hidden="true"></span>
+    <button id="duplicateBtn" class="icon-button" aria-label="Duplicate (Ctrl+D)" title="Duplicate (Ctrl+D)" data-i18n-title="duplicate">▣</button>
+    <button id="deleteBtn" class="icon-button" aria-label="Delete" title="Delete" data-i18n-title="deleteNode">⌫</button>
+  </div>
+  <div class="tools view-tools">
+    <button id="gridBtn" class="icon-button active" aria-pressed="true" aria-label="Grid" title="Grid" data-i18n-title="grid">▦</button>
+    <button id="snapBtn" class="icon-button active" aria-pressed="true" aria-label="Snap to grid" title="Snap to grid" data-i18n-title="snap">⌗</button>
+    <span class="separator" aria-hidden="true"></span>
+    <select id="device" aria-label="Device" data-i18n-label="device">
+      <option value="960,540" data-i18n="desktop">Desktop 16:9</option>
+      <option value="1280,720">HD 1280 × 720</option>
+      <option value="844,390" data-i18n="phoneLandscape">Phone · landscape</option>
+      <option value="390,844" data-i18n="phonePortrait">Phone · portrait</option>
+      <option value="768,1024" data-i18n="tablet">Tablet</option>
+      <option value="1920,1080">Full HD</option>
+      <option value="custom" data-i18n="custom">Custom</option>
+    </select>
+    <button id="previewBtn" class="preview"><span id="previewIcon" class="button-icon" aria-hidden="true">▶</span><span id="previewLabel" data-i18n="preview">Preview</span></button>
+  </div>
 </div>
 <main class="workspace">
-<aside class="sidebar leftbar">
-  <div class="panel hierarchy-panel">
-    <div class="panel-head"><div><span class="panel-icon">▤</span> 階層<span class="badge" id="nodeCount">0</span></div><button id="rootBtn" class="plain-icon" title="ScreenGui を追加">＋</button></div>
-    <div id="tree" class="tree"></div>
-    <div class="tree-footer"><span>階層にドラッグして親を変更</span><button id="unparentBtn" title="ルート直下へ移動">↰</button></div>
-  </div>
-  <div class="panel component-panel">
-    <div class="panel-head"><div><span class="panel-icon">⊞</span> コンポーネント</div></div>
-    <button id="fxQuickBtn" class="fx-quick"><span class="fx-quick-icon">✦</span><span><strong>アニメーション・エフェクト</strong><small>21種類のプリセット</small></span><span class="fx-plus">＋</span></button><div class="search"><span>⌕</span><input id="componentSearch" placeholder="要素を検索..." aria-label="要素検索"></div>
-    <div class="component-list" id="components"></div>
-    <div class="panel-note">クリックで追加 / キャンバスへドラッグ</div>
-  </div>
-</aside>
-<section class="editor">
-  <div class="canvas-top"><div><span class="dot green"></span><span id="canvasName">Adventure UI</span><span class="muted"> / </span><span class="muted" id="canvasDim">960 × 540</span></div><div class="canvas-label"><span class="dot purple"></span> デザインモード</div></div>
-  <div id="stageArea" class="stage-area"><div class="stage-wrap" id="stageWrap"><div class="stage-ruler"><span>0</span><span id="stageWidthLabel">960 px</span></div><div class="stage" id="stage"><div id="stageContent"></div><div id="selectionOverlay"></div></div><div class="stage-footer"><span>Screen preview</span><span id="stageSize">960 × 540 px</span></div></div><div class="canvas-empty" id="emptyHint">左側のコンポーネントを追加してデザインを始めましょう。</div></div>
-  <div class="canvas-bottom"><div class="zoom-tools"><button id="zoomMinus" title="縮小">−</button><span id="zoomLabel">100%</span><button id="zoomPlus" title="拡大">＋</button><button id="fitBtn" title="画面に合わせる">▣ Fit</button></div><div id="selectionInfo" class="muted">要素を選択して編集</div><div class="bg-tools"><span>背景</span><button data-bg="world" title="ゲーム風背景" class="bg-button active"><i class="world-swatch"></i></button><button data-bg="dark" title="ダーク" class="bg-button"><i style="background:#121826"></i></button><button data-bg="light" title="ライト" class="bg-button"><i style="background:#e5e7eb"></i></button></div></div>
-</section>
-<aside class="sidebar rightbar"><div class="panel-head inspector-head"><div><span class="panel-icon">≡</span> プロパティ</div><span class="muted">Inspector</span></div><div id="inspector"></div></aside>
+  <aside class="sidebar leftbar" aria-label="Layers and components" data-i18n-label="leftSidebar">
+    <section class="panel hierarchy-panel" aria-labelledby="layersHeading">
+      <div class="panel-head">
+        <div><h2 id="layersHeading" data-i18n="layers">Layers</h2><span class="badge" id="nodeCount">0</span></div>
+        <button id="rootBtn" class="plain-icon" aria-label="Add ScreenGui" title="Add ScreenGui" data-i18n-title="addRoot">+</button>
+      </div>
+      <div id="tree" class="tree"></div>
+      <div class="tree-footer">
+        <span data-i18n="treeHint">Drag to change parent</span>
+        <button id="unparentBtn" aria-label="Move to root" title="Move to root" data-i18n-title="moveToRoot">↰</button>
+      </div>
+    </section>
+    <section class="panel component-panel" aria-labelledby="componentsHeading">
+      <div class="panel-head">
+        <h2 id="componentsHeading" data-i18n="components">Components</h2>
+        <button id="fxQuickBtn" class="plain-icon fx-quick" title="Animation and effect presets" aria-label="Animation and effect presets" data-i18n-title="effectPresets">FX</button>
+      </div>
+      <div class="search"><span aria-hidden="true">⌕</span><input id="componentSearch" type="search" placeholder="Find a component…" aria-label="Find a component" data-i18n-placeholder="componentSearch" data-i18n-label="componentSearchLabel"></div>
+      <div class="component-list" id="components"></div>
+    </section>
+  </aside>
+  <section class="editor" aria-label="Canvas" data-i18n-label="canvas">
+    <div class="canvas-top">
+      <div class="canvas-document"><span id="canvasName">Adventure UI</span><span class="muted" aria-hidden="true">/</span><span class="muted" id="canvasDim">960 × 540</span></div>
+      <div class="canvas-label"><span id="modeLabel" data-i18n="designMode">Design</span></div>
+    </div>
+    <div id="stageArea" class="stage-area">
+      <div class="stage-wrap" id="stageWrap">
+        <div class="stage-ruler" aria-hidden="true"><span>0</span><span id="stageWidthLabel">960 px</span></div>
+        <div class="stage" id="stage"><div id="stageContent"></div><div id="selectionOverlay"></div></div>
+      </div>
+      <div class="canvas-empty" id="emptyHint" data-i18n="emptyCanvas">Add a component to start designing.</div>
+    </div>
+    <div class="canvas-bottom">
+      <div class="zoom-tools">
+        <button id="zoomMinus" aria-label="Zoom out" title="Zoom out" data-i18n-title="zoomOut">−</button>
+        <span id="zoomLabel">100%</span>
+        <button id="zoomPlus" aria-label="Zoom in" title="Zoom in" data-i18n-title="zoomIn">+</button>
+        <button id="fitBtn" title="Fit canvas" data-i18n-title="fitCanvas" data-i18n="fit">Fit</button>
+      </div>
+      <div id="selectionInfo" class="muted"></div>
+      <div class="bg-tools" role="group" aria-label="Canvas background" data-i18n-label="canvasBackground">
+        <button data-bg="world" title="Game background" aria-label="Game background" data-i18n-title="worldBackground" class="bg-button active" aria-pressed="true"><i class="world-swatch" aria-hidden="true"></i></button>
+        <button data-bg="dark" title="Dark background" aria-label="Dark background" data-i18n-title="darkBackground" class="bg-button" aria-pressed="false"><i style="background:#121826" aria-hidden="true"></i></button>
+        <button data-bg="light" title="Light background" aria-label="Light background" data-i18n-title="lightBackground" class="bg-button" aria-pressed="false"><i style="background:#e5e7eb" aria-hidden="true"></i></button>
+      </div>
+    </div>
+  </section>
+  <aside class="sidebar rightbar" aria-labelledby="propertiesHeading">
+    <div class="panel-head inspector-head"><h2 id="propertiesHeading" data-i18n="properties">Properties</h2></div>
+    <div id="inspector"></div>
+  </aside>
 </main>
-<footer class="app-footer"><span><span class="dot green"></span> ブラウザ内自動保存</span><span>Roblox Studio 互換データ <span class="separator"></span> <a href="https://create.roblox.com/docs/ui" target="_blank" rel="noopener">公式 UI ドキュメント ↗</a></span><span>Esc 選択解除 · Ctrl+Z 元に戻す</span></footer>
+<footer class="app-footer">
+  <span data-i18n="shortcuts">Esc Deselect · Ctrl+Z Undo</span>
+  <a href="https://create.roblox.com/docs/ui" target="_blank" rel="noopener"><span data-i18n="docs">Roblox UI docs</span> ↗</a>
+</footer>
 <div id="toast" role="status"></div>
-<div id="modal" class="modal" hidden><div class="dialog" role="dialog" aria-modal="true"><div id="modalBody"></div></div></div>
+<div id="modal" class="modal" hidden><div class="dialog" role="dialog" aria-modal="true" aria-labelledby="dialogTitle"><div id="modalBody"></div></div></div>
 <input id="fileInput" hidden type="file" accept=".json,application/json">
-<script src="schema.js"></script><script src="effects.js"></script><script src="importer.js?v=1"></script><script src="app.js?v=3"></script>
-</body></html>
+<script src="i18n.js"></script><script src="schema.js?v=2"></script><script src="effects.js?v=2"></script><script src="importer.js?v=2"></script><script src="app.js?v=4"></script>
+</body>
+</html>

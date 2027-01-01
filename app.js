@@ -12,7 +12,7 @@ let project,selected=null,undo=[],redo=[],collapsed=new Set(),grid=true,snap=tru
 const childOf=id=>project.nodes.filter(o=>o.parent===id);
 const get=id=>project.nodes.find(o=>o.id===id);
 const active=()=>get(selected);
-const classIcon=t=>'<span class="class-icon '+(SCHEMA[t]?.group==='レイアウト'?'layout':isModifier(t)?'modifier':isRoot(t)||!isGui(t)?'other':'')+'">'+esc(SCHEMA[t]?.icon||'◆')+'</span>';
+const classIcon=t=>'<span class="class-icon '+(SCHEMA[t]?.group==='layouts'?'layout':isModifier(t)?'modifier':isRoot(t)||!isGui(t)?'other':'')+'">'+esc(SCHEMA[t]?.icon||'◆')+'</span>';
 const propPos=(x,y)=>[0,x,0,y],propSize=(x,y)=>[0,x,0,y];
 const textP=(text,size=18,fg='#f4f5fb',extra={})=>({Text:text,TextSize:size,TextColor3:fg,BackgroundTransparency:1,...extra});
 function template(which='adventure'){
@@ -42,40 +42,57 @@ function template(which='adventure'){
   for(let i=0;i<3;i++){let card=frame('Item'+(i+1),shop,propPos(24+i*177,72),propSize(163,260),'#20334b');corner(card,12);let art=frame('ItemIcon',card,propPos(15,13),propSize(133,104),colors[i],.2);corner(art,10);label('Art',art,propPos(0,0),[1,0,1,0],['◇','✧','▤'][i],54,'#ffffff');label('ItemName',card,propPos(7,134),propSize(149,46),names[i],15,'#e9efff',{Font:'GothamBold',TextWrapped:true});btn('Buy',card,propPos(13,207),propSize(137,36),['250','450','600'][i]+' COINS','#655eaf')}
   return p;
  }
- let status=frame('PlayerStatus',root,[0,25,0,25],propSize(205,49),'#17283b',.05);corner(status,9);stroke(status,'#718b9e');
- label('Level',status,propPos(12,2),propSize(181,20),'LEVEL 12  /  EXPLORER',11,'#a3c4da',{TextXAlignment:'Left',Font:'GothamBold'});
- let track=frame('ProgressTrack',status,propPos(12,29),propSize(181,7),'#385165');corner(track,5);
- let fill=frame('ProgressFill',track,propPos(0,0),[.65,0,1,0],'#7de3b7');corner(fill,5);
- let coins=frame('Coins',root,[1,-25,0,25],propSize(142,44),'#17283b',.03);coins.props.AnchorPoint=[1,0];corner(coins,9);stroke(coins,'#718b9e');label('Amount',coins,propPos(0,0),[1,0,1,0],'◆  1,250',17,'#ffe09b',{Font:'GothamBold'});
- let menu=frame('MenuPanel',root,[.5,0,.5,0],propSize(366,350),'#152335',.03);menu.props.AnchorPoint=[.5,.5];corner(menu,17);stroke(menu,'#637b99',1);
- label('Eyebrow',menu,propPos(24,25),propSize(318,22),'◇  EXPEDITION 07',12,'#a49cff',{Font:'GothamBold'});
- label('Heading',menu,propPos(20,51),propSize(326,48),'ADVENTURE',31,'#ffffff',{Font:'GothamBold'});
- label('Subtitle',menu,propPos(26,104),propSize(314,28),'Discover a world beyond the horizon.',13,'#b1c2d5');
- let line=frame('Divider',menu,propPos(23,146),propSize(320,1),'#35465c');
- const play=btn('PlayButton',menu,propPos(24,168),propSize(318,49),'▶  START GAME','#897bf0');add('UIGradient','UIGradient',play,{Color:['#ffffff','#bbb4fb'],Rotation:90});
- const inventory=btn('InventoryButton',menu,propPos(24,228),propSize(153,42),'INVENTORY','#26394e');stroke(inventory,'#52677f');
- const setting=btn('SettingsButton',menu,propPos(189,228),propSize(153,42),'SETTINGS','#26394e');stroke(setting,'#52677f');
- label('Footer',menu,propPos(20,291),propSize(326,27),'SELECT AN OPTION TO CONTINUE',10,'#8399b4',{Font:'GothamBold'});
+ const accent='#d5ed9b', surface='#17221b', lineColor='#485b4d', secondary='#29382c';
+ const left={TextXAlignment:'Left',Font:'GothamBold'};
+ const status=frame('PlayerStatus',root,[0,26,0,24],propSize(206,48),surface,.04);
+ corner(status,4);stroke(status,lineColor);
+ label('Level',status,propPos(12,5),propSize(182,19),'LEVEL 12  /  EXPLORER',11,'#d1decf',left);
+ const track=frame('ProgressTrack',status,propPos(12,32),propSize(182,4),secondary);
+ frame('ProgressFill',track,propPos(0,0),[.65,0,1,0],accent);
+ const coins=frame('Coins',root,[1,-26,0,24],propSize(118,36),surface,.04);
+ coins.props.AnchorPoint=[1,0];corner(coins,4);stroke(coins,lineColor);
+ label('Amount',coins,propPos(0,0),[1,0,1,0],'◆  1,250',14,'#e5d7a9',{Font:'GothamBold'});
+ const menu=frame('MenuPanel',root,[.5,0,.5,20],propSize(388,282),surface,.02);
+ menu.props.AnchorPoint=[.5,.5];corner(menu,5);stroke(menu,lineColor);
+ label('Eyebrow',menu,propPos(25,23),propSize(338,20),'EXPEDITION 07',13,accent,left);
+ label('Heading',menu,propPos(24,48),propSize(338,57),'ADVENTURE',42,'#f2f4ea',left);
+ label('Subtitle',menu,propPos(25,106),propSize(338,27),'Discover a world beyond the horizon.',15,'#c3cfc3',{TextXAlignment:'Left'});
+ frame('Divider',menu,propPos(25,150),propSize(338,1),lineColor);
+ const menuButton=(name,x,y,w,text,color,foreground)=>{
+  const button=add('TextButton',name,menu,{Position:propPos(x,y),Size:propSize(w,40),Text:text,TextSize:15,Font:'GothamBold',BackgroundColor3:color,TextColor3:foreground});
+  corner(button,3);
+ };
+ menuButton('PlayButton',25,167,338,'START GAME  →',accent,'#202a17');
+ menuButton('InventoryButton',25,218,164,'INVENTORY',secondary,'#edf3e7');
+ menuButton('SettingsButton',199,218,164,'SETTINGS',secondary,'#edf3e7');
  return p;
 }
 function normalize(data){
  data=adaptImportedProject(data);
- if(!data||!Array.isArray(data.nodes)||data.nodes.length>1000)throw Error('Blox Canvas のJSON形式ではありません。');
+ if(!data||!Array.isArray(data.nodes)||data.nodes.length>1000)throw Error(translateUi('nativeInvalid'));
  let out={version:1,name:typeof data.name==='string'?data.name.slice(0,200):'Imported UI',width:clamp(n(data.width,960),160,3840),height:clamp(n(data.height,540),160,3840),nodes:[]};
  let ids=new Set();
- for(const o of data.nodes){if(!o||typeof o.id!=='string'||!/^[-\w]+$/.test(o.id)||ids.has(o.id)||typeof o.type!=='string'||!/^\w+$/.test(o.type))throw Error('無効な要素IDまたはクラス名です。');ids.add(o.id);let p=defaults(o.type);
+ for(const o of data.nodes){if(!o||typeof o.id!=='string'||!/^[-\w]+$/.test(o.id)||ids.has(o.id)||typeof o.type!=='string'||!/^\w+$/.test(o.type))throw Error(translateUi('invalidNode'));ids.add(o.id);let p=defaults(o.type);
  for(const [k,d] of Object.entries(SCHEMA[o.type]?.props||{})){let v=o.props?.[k];if(v===undefined)continue;if(d.type==='enum'){if(d.options.includes(v))p[k]=v}else if(typeof d.value==='number')p[k]=n(v,d.value);else if(typeof d.value==='boolean')p[k]=!!v;else if(Array.isArray(d.value)){if(Array.isArray(v)&&v.length===d.value.length)p[k]=v.map((a,j)=>typeof d.value[j]==='number'?n(a,d.value[j]):safeColor(a))}else if(typeof v==='string')p[k]=v;}
  let extra={};for(const [k,d] of Object.entries(o.extra||{})){if(/^\w+$/.test(k)&&!['__proto__','constructor','prototype','Parent','Name','ClassName'].includes(k)&&d&&typeof d.type==='string'&&d.value!==undefined)extra[k]=d;}
  out.nodes.push({id:o.id,type:o.type,name:String(o.name??o.type).slice(0,250),parent:typeof o.parent==='string'?o.parent:null,props:p,extra,effects:isGui(o.type)?fxNormalize(o.effects):[]})}
  const map=new Map(out.nodes.map(o=>[o.id,o]));
- for(const o of out.nodes){if(o.parent&&!map.has(o.parent))o.parent=null;let seen=new Set([o.id]),p=o;while(p.parent){if(seen.has(p.parent))throw Error('循環する階層は読み込めません。');seen.add(p.parent);p=map.get(p.parent);if(!p)break}}
+ for(const o of out.nodes){if(o.parent&&!map.has(o.parent))o.parent=null;let seen=new Set([o.id]),p=o;while(p.parent){if(seen.has(p.parent))throw Error(translateUi('importCycle'));seen.add(p.parent);p=map.get(p.parent);if(!p)break}}
  return out;
 }
 try{project=normalize(JSON.parse(localStorage.getItem(storageKey)||'null'))}catch{project=template()}
 selected=project.nodes.find(o=>o.name==='MenuPanel')?.id||project.nodes[0]?.id||null;
 for(const o of project.nodes)if(o.parent&&o.id!==selected&&project.nodes.some(c=>c.parent===o.id))collapsed.add(o.id);
 const snapshot=()=>JSON.stringify(project);
-function save(){try{localStorage.setItem(storageKey,snapshot());$('saveStatus').textContent='● 保存済み';$('saveStatus').style.color='var(--green)'}catch{$('saveStatus').textContent='保存できません';$('saveStatus').style.color='#ffb0b0'}}
+let saveFailed=false;
+function renderSaveStatus(){
+ $('saveLabel').textContent=translateUi(saveFailed?'saveError':'saved');
+ $('saveStatus').classList.toggle('save-failed',saveFailed);
+}
+function save(){
+ try{localStorage.setItem(storageKey,snapshot());saveFailed=false}catch{saveFailed=true}
+ renderSaveStatus();
+}
 function checkpoint(){undo.push(snapshot());if(undo.length>80)undo.shift();redo=[];}
 function change(fn,{inspect=true,tree=true}={}){checkpoint();fn();render({inspect,tree});save();}
 function history(back){let a=back?undo:redo,b=back?redo:undo;if(!a.length)return;b.push(snapshot());project=JSON.parse(a.pop());if(!get(selected))selected=null;render();save()}
@@ -85,10 +102,10 @@ function typeName(t){return SCHEMA[t]?.name||t}
 function renderTree(){
  let out='';
  function walk(o,depth){let ch=childOf(o.id),expanded=!collapsed.has(o.id);
- out+='<div class="tree-row '+(o.id===selected?'selected':'')+'" data-id="'+esc(o.id)+'" draggable="true" style="padding-left:'+Math.min(7+depth*15,100)+'px" title="'+esc(o.type)+'"><button class="tree-toggle" data-toggle="'+esc(o.id)+'" '+(!ch.length?'style="visibility:hidden"':'')+'>'+ (expanded?'⌄':'›')+'</button>'+classIcon(o.type)+'<span class="tree-name">'+esc(o.name)+'</span>'+((o.effects||[]).some(f=>f.enabled)?'<span class="tree-fx" title="アニメーションあり">✦</span>':'')+'<span class="tree-type">'+esc(o.type)+'</span></div>';
+ out+='<div class="tree-row '+(o.id===selected?'selected':'')+'" data-id="'+esc(o.id)+'" draggable="true" style="padding-left:'+Math.min(7+depth*15,100)+'px" title="'+esc(o.type)+'"><button class="tree-toggle" aria-label="' + esc(translateUi('toggleLayer',{name:o.name})) + '" aria-expanded="'+expanded+'" data-toggle="'+esc(o.id)+'" '+(!ch.length?'style="visibility:hidden"':'')+'>'+ (expanded?'⌄':'›')+'</button>'+classIcon(o.type)+'<span class="tree-name">'+esc(o.name)+'</span>'+((o.effects||[]).some(f=>f.enabled)?'<span class="tree-fx" title="' + esc(translateUi('hasAnimation')) + '">✦</span>':'')+'<span class="tree-type">'+esc(o.type)+'</span></div>';
  if(expanded)ch.forEach(c=>walk(c,depth+1))
  }
- project.nodes.filter(o=>!o.parent).forEach(o=>walk(o,0));$('tree').innerHTML=out||'<div class="inspector-empty">要素がありません</div>';$('nodeCount').textContent=project.nodes.length;
+ project.nodes.filter(o=>!o.parent).forEach(o=>walk(o,0));$('tree').innerHTML=out||'<div class="inspector-empty">' + esc(translateUi('layersEmpty')) + '</div>';$('nodeCount').textContent=project.nodes.length;
  $('tree').querySelectorAll('.tree-row').forEach(el=>{
   el.onclick=e=>{if(e.target.dataset.toggle){let id=e.target.dataset.toggle;collapsed.has(id)?collapsed.delete(id):collapsed.add(id);renderTree()}else select(el.dataset.id)};
   el.ondragstart=e=>{e.dataTransfer.setData('application/blox-node',el.dataset.id);e.dataTransfer.effectAllowed='move'};
@@ -96,26 +113,26 @@ function renderTree(){
   el.ondrop=e=>{e.preventDefault();el.classList.remove('drag-over');const id=e.dataTransfer.getData('application/blox-node');const t=e.dataTransfer.getData('application/blox-type');if(id)reparent(id,el.dataset.id);else if(t)addNode(t,el.dataset.id)};
  });
 }
-function renderComponents(){let q=$('componentSearch').value.trim().toLowerCase(),h='';for(const g of CLASS_GROUPS){let types=Object.keys(SCHEMA).filter(t=>SCHEMA[t].group===g&&t.toLowerCase().includes(q));if(!types.length)continue;h+='<div class="component-heading">'+esc(g)+'</div><div class="component-grid">'+types.map(t=>'<button class="component" draggable="true" data-type="'+esc(t)+'" title="'+esc(t)+'">'+classIcon(t)+'<span>'+esc(t)+'</span></button>').join('')+'</div>'}
- h+='<div class="component-heading">その他</div><button id="customType" class="component" style="width:100%">＋ カスタムクラス</button>';$('components').innerHTML=h;$('components').querySelectorAll('[data-type]').forEach(b=>{b.onclick=()=>addNode(b.dataset.type);b.ondragstart=e=>{e.dataTransfer.setData('application/blox-type',b.dataset.type);e.dataTransfer.effectAllowed='copy'}});$('customType').onclick=()=>customClass();
+function renderComponents(){let q=$('componentSearch').value.trim().toLowerCase(),h='';for(const g of CLASS_GROUPS){let types=Object.keys(SCHEMA).filter(t=>SCHEMA[t].group===g&&t.toLowerCase().includes(q));if(!types.length)continue;h+='<div class="component-heading">'+esc(translateUi(g))+'</div><div class="component-grid">'+types.map(t=>'<button class="component" draggable="true" data-type="'+esc(t)+'" title="'+esc(t)+'">'+classIcon(t)+'<span>'+esc(t)+'</span></button>').join('')+'</div>'}
+ h+='<div class="component-heading">' + esc(translateUi('other')) + '</div><button id="customType" class="component" style="width:100%">+ ' + esc(translateUi('customClass')) + '</button>';$('components').innerHTML=h;$('components').querySelectorAll('[data-type]').forEach(b=>{b.onclick=()=>addNode(b.dataset.type);b.ondragstart=e=>{e.dataTransfer.setData('application/blox-type',b.dataset.type);e.dataTransfer.effectAllowed='copy'}});$('customType').onclick=()=>customClass();
 }
 function bestParent(type,p){
  if(isRoot(type)||type==='StyleSheet')return null;
  if(type==='StyleRule'||type==='StyleDerive')return p&&['StyleSheet','StyleRule'].includes(p.type)?p.id:null;
  if(type==='StyleLink')return p?.id||null;
- if(isModifier(type)){while(p&&!isGui(p.type))p=get(p.parent);if(!p){p=project.nodes.find(o=>isGui(o.type));if(!p){toast('先に Frame などのGUI要素を追加してください');return undefined}}return p.id}
+ if(isModifier(type)){while(p&&!isGui(p.type))p=get(p.parent);if(!p){p=project.nodes.find(o=>isGui(o.type));if(!p){toast(translateUi('addGuiFirst'));return undefined}}return p.id}
  while(p&&isModifier(p.type))p=get(p.parent);
  if(p&&(isRoot(p.type)||isGui(p.type)||p.type==='Folder'))return p.id;
  let r=project.nodes.find(o=>isRoot(o.type));return r?.id||null
 }
 function addNode(t,pid=selected, coords=null){let p=get(pid),parent=bestParent(t,p);if(parent===undefined)return;change(()=>{if(!parent&&isGui(t)){let root=make('ScreenGui','MainUI');project.nodes.push(root);parent=root.id}
  let name=t,k=2;while(project.nodes.some(o=>o.parent===parent&&o.name===name))name=t+k++;
- let obj=make(t,name,parent);if(coords&&isGui(t)){let parentEl=parent?document.querySelector('[data-gui="'+parent+'"]'):null;let pr=parentEl?.getBoundingClientRect()||$('stage').getBoundingClientRect();obj.props.Position=[0,Math.round((coords.x-pr.left)/scale),0,Math.round((coords.y-pr.top)/scale)]}
- project.nodes.push(obj);selected=obj.id;collapsed.delete(parent)});toast(t+' を追加しました');
+ let obj=make(t,name,parent);if(t==='TextBox')obj.props.PlaceholderText=translateUi('textPlaceholder');if(coords&&isGui(t)){let parentEl=parent?document.querySelector('[data-gui="'+parent+'"]'):null;let pr=parentEl?.getBoundingClientRect()||$('stage').getBoundingClientRect();obj.props.Position=[0,Math.round((coords.x-pr.left)/scale),0,Math.round((coords.y-pr.top)/scale)]}
+ project.nodes.push(obj);selected=obj.id;collapsed.delete(parent)});toast(translateUi('nodeAdded',{name:t}));
 }
-function reparent(id,pid){let o=get(id),p=get(pid);if(!o||id===pid||isRoot(o.type)&&pid)return;let cur=p;while(cur){if(cur.id===id){toast('循環する親子関係にはできません');return}cur=get(cur.parent)}if(isModifier(o.type)&&!isGui(p?.type)){toast('GUI要素を親に指定してください');return}if(isGui(o.type)&&p&&!(isGui(p.type)||isRoot(p.type)||p.type==='Folder')){toast('この要素にはGUIを配置できません');return}change(()=>{o.parent=pid;collapsed.delete(pid);selected=id})}
-function remove(){let o=active();if(!o)return;let ids=new Set();function visit(id){ids.add(id);childOf(id).forEach(c=>visit(c.id))}visit(o.id);change(()=>{project.nodes=project.nodes.filter(c=>!ids.has(c.id));selected=o.parent&&get(o.parent)?o.parent:null});toast(o.name+' を削除しました')}
-function duplicate(){let o=active();if(!o)return;change(()=>{function copy(old,parent,top){let c=clone(old);c.id=uid();c.parent=parent;if(top){c.name+=' Copy';if(isGui(c.type)){c.props.Position[1]+=12;c.props.Position[3]+=12}}let ch=childOf(old.id);project.nodes.push(c);ch.forEach(k=>copy(k,c.id,false));return c}selected=copy(o,o.parent,true).id});toast('複製しました')}
+function reparent(id,pid){let o=get(id),p=get(pid);if(!o||id===pid||isRoot(o.type)&&pid)return;let cur=p;while(cur){if(cur.id===id){toast(translateUi('parentCycle'));return}cur=get(cur.parent)}if(isModifier(o.type)&&!isGui(p?.type)){toast(translateUi('parentGui'));return}if(isGui(o.type)&&p&&!(isGui(p.type)||isRoot(p.type)||p.type==='Folder')){toast(translateUi('parentInvalid'));return}change(()=>{o.parent=pid;collapsed.delete(pid);selected=id})}
+function remove(){let o=active();if(!o)return;let ids=new Set();function visit(id){ids.add(id);childOf(id).forEach(c=>visit(c.id))}visit(o.id);change(()=>{project.nodes=project.nodes.filter(c=>!ids.has(c.id));selected=o.parent&&get(o.parent)?o.parent:null});toast(translateUi('nodeRemoved',{name:o.name}))}
+function duplicate(){let o=active();if(!o)return;change(()=>{function copy(old,parent,top){let c=clone(old);c.id=uid();c.parent=parent;if(top){c.name+=' Copy';if(isGui(c.type)){c.props.Position[1]+=12;c.props.Position[3]+=12}}let ch=childOf(old.id);project.nodes.push(c);ch.forEach(k=>copy(k,c.id,false));return c}selected=copy(o,o.parent,true).id});toast(translateUi('nodeDuplicated'))}
 function ordered(children,lay){return [...children].sort((a,b)=>lay?.props.SortOrder==='Name'?a.name.localeCompare(b.name):n(a.props.LayoutOrder)-n(b.props.LayoutOrder))}
 const uv=(v,dim)=>n(v?.[0])*dim+n(v?.[1]),u2=(v,w,h)=>[n(v?.[0])*w+n(v?.[1]),n(v?.[2])*h+n(v?.[3])];
 function childrenInfo(parent,w,h){
@@ -162,7 +179,7 @@ function drawGui(f,container){
  if(n(p.TextStrokeTransparency,1)<1)inner.style.webkitTextStroke='0.7px '+rgba(p.TextStrokeColor3,p.TextStrokeTransparency);
  if(o.type==='TextBox'&&preview){let inp=document.createElement(p.MultiLine?'textarea':'input');inp.className='gui-input';inp.value=txt;inp.placeholder=p.PlaceholderText||'';inp.readOnly=!p.TextEditable;inner.append(inp)}else{inner.textContent=txt||p.PlaceholderText||'';if(!txt&&p.PlaceholderText)inner.style.color=safeColor(p.PlaceholderColor3)}
  }else if(IMAGE_TYPES.has(o.type)){
-  if(validImg(p.Image)){let img=document.createElement('img');img.src=p.Image;img.alt='';img.referrerPolicy='no-referrer';img.style.cssText='width:100%;height:100%;object-fit:'+({Fit:'contain',Crop:'cover',Stretch:'fill',Slice:'fill',Tile:'contain'}[p.ScaleType]||'contain')+';opacity:'+clamp(1-n(p.ImageTransparency),0,1);img.onerror=()=>{img.remove();inner.classList.add('gui-placeholder');inner.textContent='画像を読み込めません'};inner.append(img)}else{inner.classList.add('gui-placeholder');inner.innerHTML='<span class="image-icon">▧</span><span>'+esc(p.Image?'Roblox asset':'Image')+'</span>'}
+  if(validImg(p.Image)){let img=document.createElement('img');img.src=p.Image;img.alt='';img.referrerPolicy='no-referrer';img.style.cssText='width:100%;height:100%;object-fit:'+({Fit:'contain',Crop:'cover',Stretch:'fill',Slice:'fill',Tile:'contain'}[p.ScaleType]||'contain')+';opacity:'+clamp(1-n(p.ImageTransparency),0,1);img.onerror=()=>{img.remove();inner.classList.add('gui-placeholder');inner.textContent=translateUi('failedImage')};inner.append(img)}else{inner.classList.add('gui-placeholder');inner.innerHTML='<span class="image-icon">▧</span><span>'+esc(p.Image?translateUi('robloxAsset'):translateUi('image'))+'</span>'}
  }else if(['ViewportFrame','VideoFrame','InputActionLabel'].includes(o.type)){inner.classList.add('gui-placeholder');inner.innerHTML='<span class="image-icon">'+esc(SCHEMA[o.type].icon)+'</span><span>'+esc(o.type)+'</span>'}
  el.append(inner);let child=document.createElement('div');child.className='gui-child';
  if(o.type==='ScrollingFrame'){let [cw,ch]=u2(p.CanvasSize,w,h);child.style.width=Math.max(w,cw)+'px';child.style.height=Math.max(h,ch)+'px';el.style.overflow=p.ScrollingEnabled?'auto':'hidden';el.style.scrollbarColor=safeColor(p.ScrollBarImageColor3)+' transparent';el.append(child);childrenInfo(o,Math.max(w,cw),Math.max(h,ch)).forEach(f=>drawGui(f,child));el.scrollLeft=n(p.CanvasPosition?.[0]);el.scrollTop=n(p.CanvasPosition?.[1])}else{el.append(child);childrenInfo(o,w,h).forEach(f=>drawGui(f,child))}
@@ -180,7 +197,7 @@ function renderStage(){
  const roots=project.nodes.filter(o=>!o.parent).sort((a,b)=>n(a.props.DisplayOrder)-n(b.props.DisplayOrder));
  for(const o of roots){if(isRoot(o.type)){if(o.props.Enabled===false)continue;let el=document.createElement('div');el.className='gui-root';el.dataset.root=o.id;content.append(el);childrenInfo(o,w,h).forEach(f=>drawGui(f,el))}else if(isGui(o.type)){let fake={id:null};childrenInfo(fake,w,h).filter(f=>f.o===o).forEach(f=>drawGui(f,content))}else if(o.type==='Folder'){childrenInfo(o,w,h).forEach(f=>drawGui(f,content))}}
  if(preview){for(const o of project.nodes){if(!(o.effects||[]).some(f=>f.enabled))continue;const el=content.querySelector('[data-gui="'+o.id+'"]');if(el)startPreviewFx(el,o)}}
- $('canvasDim').textContent=w+' × '+h;$('stageWidthLabel').textContent=w+' px';$('stageSize').textContent=w+' × '+h+' px';$('zoomLabel').textContent=Math.round(scale*100)+'%';$('emptyHint').style.display=project.nodes.some(o=>isGui(o.type))?'none':'block';
+ $('canvasDim').textContent=w+' × '+h;$('stageWidthLabel').textContent=w+' px';$('zoomLabel').textContent=Math.round(scale*100)+'%';$('emptyHint').style.display=project.nodes.some(o=>isGui(o.type))?'none':'block';
  renderSelection();
 }
 function renderSelection(){
@@ -196,7 +213,7 @@ function moveDrag(e){if(!drag)return;let o=get(drag.id);if(!o)return;let dx=(e.c
 }
 function endDrag(){if(!drag)return;if(drag.moved){if(preview){project=JSON.parse(drag.before);renderStage()}else{undo.push(drag.before);redo=[];save();updateStatus()}}drag=null}
 document.addEventListener('pointermove',moveDrag);document.addEventListener('pointerup',endDrag);document.addEventListener('pointercancel',endDrag);
-function propCategory(k){if(['Position','Size','AnchorPoint','Rotation','ZIndex','LayoutOrder','Visible','ClipsDescendants','AutomaticSize','SizeConstraint','DisplayOrder','CanvasSize','CanvasPosition','ScrollingDirection','AutomaticCanvasSize'].includes(k))return '配置・サイズ';if(k.startsWith('Text')||['Font','RichText','PlaceholderText','PlaceholderColor3','MultiLine','ClearTextOnFocus','LineHeight'].includes(k))return 'テキスト';if(k.startsWith('Image')||['ScaleType','TileSize','SliceScale','HoverImage','PressedImage','Video','Playing','Looped','Volume','TimePosition'].includes(k))return 'アセット';if(k.startsWith('Background')||k.startsWith('Border')||k.startsWith('Group')||k==='ScrollBarImageColor3')return '外観';return '設定'}
+function propCategory(k){if(['Position','Size','AnchorPoint','Rotation','ZIndex','LayoutOrder','Visible','ClipsDescendants','AutomaticSize','SizeConstraint','DisplayOrder','CanvasSize','CanvasPosition','ScrollingDirection','AutomaticCanvasSize'].includes(k))return 'placement';if(k.startsWith('Text')||['Font','RichText','PlaceholderText','PlaceholderColor3','MultiLine','ClearTextOnFocus','LineHeight'].includes(k))return 'text';if(k.startsWith('Image')||['ScaleType','TileSize','SliceScale','HoverImage','PressedImage','Video','Playing','Looped','Volume','TimePosition'].includes(k))return 'assets';if(k.startsWith('Background')||k.startsWith('Border')||k.startsWith('Group')||k==='ScrollBarImageColor3')return 'appearance';return 'settings'}
 function vectorField(key,d,value){let labels={udim2:['XS','XO','YS','YO'],udim:['S','O'],vector2:['X','Y'],colorseq:['A','B'],numseq:['A','B']}[d.type];return '<div class="prop-vector"><label>'+esc(key)+'</label><div class="vector-grid">'+labels.map((l,i)=>'<div class="vector-cell"><span>'+l+'</span><input data-key="'+esc(key)+'" data-index="'+i+'" type="'+(d.type==='colorseq'?'color':'number')+'" '+(d.type==='colorseq'?'style="padding-left:24px"': 'step="'+(d.type==='udim2'&&i%2===0||d.type==='udim'&&i===0||d.type==='numseq'?'.01':'any')+'"')+' value="'+esc(value[i])+'" aria-label="'+esc(key+' '+l)+'"></div>').join('')+'</div></div>'}
 function field(key,d,value){if(Array.isArray(d.value))return vectorField(key,d,value);
  let input='',id='prop-'+key;
@@ -204,23 +221,23 @@ function field(key,d,value){if(Array.isArray(d.value))return vectorField(key,d,v
  if(d.type==='boolean')input='<input type="checkbox"'+attr+(value?' checked':'')+'>';
  else if(d.type==='enum')input='<select'+attr+'>'+d.options.map(v=>'<option '+(v===value?'selected':'')+'>'+esc(v)+'</option>').join('')+'</select>';
  else if(d.type==='number')input='<input type="number"'+attr+' value="'+esc(value)+'" step="'+(d.step||1)+'" '+(d.min!==undefined?'min="'+d.min+'"':'')+' '+(d.max!==undefined?'max="'+d.max+'"':'')+'>';
- else if(d.type==='color')input='<div class="color-control"><input type="color" data-color="'+esc(key)+'" value="'+safeColor(value)+'" aria-label="'+esc(key)+' カラーピッカー"><input type="text"'+attr+' value="'+esc(value)+'"></div>';
+ else if(d.type==='color')input='<div class="color-control"><input type="color" data-color="'+esc(key)+'" value="'+safeColor(value)+'" aria-label="' + esc(translateUi('colorPicker',{name:key})) + '"><input type="text"'+attr+' value="'+esc(value)+'"></div>';
  else if(d.type==='text')input='<textarea rows="2" class="prop-textarea"'+attr+'>'+esc(value)+'</textarea>';
  else input='<input type="text"'+attr+' value="'+esc(value)+'">';
  return '<div class="prop"><label for="'+esc(id)+'">'+esc(key)+'</label>'+input+'</div>';
 }
 const openSections=new Map();
 function renderInspector(){
- let el=$('inspector'),o=active();if(!o){el.innerHTML='<div class="inspector-empty"><span style="font-size:30px;color:#a6a0ff">⌖</span><br><strong>要素を選択</strong><br>キャンバスまたは階層をクリックすると、プロパティを編集できます。</div>';return}
+ let el=$('inspector'),o=active();if(!o){el.innerHTML='<div class="inspector-empty"><strong>' + esc(translateUi('selectLayer')) + '</strong><p>' + esc(translateUi('inspectorHint')) + '</p></div>';return}
  let scroll=el.scrollTop,defs=SCHEMA[o.type]?.props||{},groups={};for(const [k,d] of Object.entries(defs)){let cat=propCategory(k);(groups[cat]??=[]).push(field(k,d,o.props[k]??d.value))}
- const section=(name,body,open=true)=>'<details class="prop-section" data-section="'+esc(name)+'" '+((openSections.has(name)?openSections.get(name):open)?'open':'')+'><summary>'+esc(name)+'</summary><div class="prop-items">'+body+'</div></details>';
+ const section=(name,body,open=true)=>'<details class="prop-section" data-section="'+esc(name)+'" '+((openSections.has(name)?openSections.get(name):open)?'open':'')+'><summary>'+esc(translateUi(name))+'</summary><div class="prop-items">'+body+'</div></details>';
  let parentOptions=project.nodes.filter(p=>p.id!==o.id&&(isGui(p.type)||isRoot(p.type)||p.type==='Folder')).map(p=>'<option value="'+esc(p.id)+'" '+(o.parent===p.id?'selected':'')+'>'+esc(p.name)+'</option>').join('');
  el.innerHTML='<div class="selected-summary">'+classIcon(o.type)+'<div><strong>'+esc(o.name)+'</strong><small>'+esc(o.type)+'</small></div></div>'+
+ section('layerDetails','<div class="prop"><label for="nameField">' + esc(translateUi('name')) + '</label><input id="nameField" value="'+esc(o.name)+'"></div><div class="prop"><label>ClassName</label><span class="muted">'+esc(o.type)+'</span></div>'+(!isRoot(o.type)?'<div class="prop"><label for="parentField">' + esc(translateUi('parent')) + '</label><select id="parentField"><option value="">' + esc(translateUi('root')) + '</option>'+parentOptions+'</select></div>':''))+
+ ['placement','appearance','text','assets','settings'].filter(k=>groups[k]).map(k=>section(k,groups[k].join(''),k!=='settings')).join('')+
  fxInspectorHTML(o)+
- section('基本情報','<div class="prop"><label for="nameField">Name</label><input id="nameField" value="'+esc(o.name)+'"></div><div class="prop"><label>ClassName</label><span class="muted">'+esc(o.type)+'</span></div>'+(!isRoot(o.type)?'<div class="prop"><label for="parentField">Parent</label><select id="parentField"><option value="">（ルート）</option>'+parentOptions+'</select></div>':''))+
- ['配置・サイズ','外観','テキスト','アセット','設定'].filter(k=>groups[k]).map(k=>section(k,groups[k].join(''),k!=='設定')).join('')+
- (SCHEMA[o.type]?.note?'<div style="padding:0 12px"><div class="inline-note">'+esc(SCHEMA[o.type].note)+'</div></div>':'')+
- section('追加プロパティ',Object.entries(o.extra||{}).map(([k,v])=>'<div class="prop"><label>'+esc(k)+'</label><span class="muted" title="'+esc(JSON.stringify(v.value))+'">'+esc(v.type)+'</span></div>').join('')+'<button id="extraBtn" style="width:100%;font-size:12px;margin-top:4px">＋ 詳細プロパティを編集</button><p class="inline-note">追加設定はLuau / JSONに保持されます。一部はプレビューに反映されません。</p>',false)+
+ (SCHEMA[o.type]?.note?'<div style="padding:0 12px"><div class="inline-note">'+esc(translateUi(SCHEMA[o.type].note))+'</div></div>':'')+
+ section('extraProperties',Object.entries(o.extra||{}).map(([k,v])=>'<div class="prop"><label>'+esc(k)+'</label><span class="muted" title="'+esc(JSON.stringify(v.value))+'">'+esc(v.type)+'</span></div>').join('')+'<button id="extraBtn" style="width:100%;font-size:12px;margin-top:4px">' + esc(translateUi('editExtra')) + '</button><p class="inline-note">' + esc(translateUi('extraNote')) + '</p>',false)+
  '<div class="inspector-actions"><button id="addCorner">＋ UICorner</button><button id="addStroke">＋ UIStroke</button><button id="addGradient">＋ UIGradient</button></div>';
  el.scrollTop=scroll;el.querySelectorAll('details').forEach(d=>d.addEventListener('toggle',()=>openSections.set(d.dataset.section,d.open)));
  $('nameField').onchange=e=>{change(()=>o.name=e.target.value.trim()||o.type)};if($('parentField'))$('parentField').onchange=e=>reparent(o.id,e.target.value||null);
@@ -236,15 +253,34 @@ function renderInspector(){
 }
 function updateStatus(){
  $('undoBtn').disabled=!undo.length;$('redoBtn').disabled=!redo.length;$('duplicateBtn').disabled=!active();$('deleteBtn').disabled=!active();$('unparentBtn').disabled=!active()?.parent;
- $('selectionInfo').textContent=active()?active().name+'  ·  '+active().type:'要素を選択して編集';$('canvasName').textContent=project.name;$('projectName').value=project.name;
+ $('selectionInfo').textContent=active()?active().name+'  ·  '+active().type:translateUi('selectToEdit');$('canvasName').textContent=project.name;$('projectName').value=project.name;
  const v=project.width+','+project.height;let device=$('device');device.value=Array.from(device.options).some(o=>o.value===v)?v:'custom';
 }
 function render({inspect=true,tree=true}={}){if(tree)renderTree();if(inspect)renderInspector();renderStage();updateStatus()}
-function modal(title,desc,body){$('modalBody').innerHTML='<div class="modal-header"><div><h2>'+esc(title)+'</h2><p>'+esc(desc)+'</p></div><button class="close" id="closeModal" aria-label="閉じる">×</button></div>'+body;$('modal').hidden=false;$('closeModal').onclick=closeModal;}
-function closeModal(){$('modal').hidden=true;$('modalBody').innerHTML=''}
+let dialogTrigger;
+function modal(title,desc,body){
+ if($('modal').hidden)dialogTrigger=document.activeElement;
+ $('modalBody').innerHTML='<div class="modal-header"><div><h2 id="dialogTitle">'+esc(title)+'</h2><p>'+esc(desc)+'</p></div><button class="close" id="closeModal" aria-label="'+esc(translateUi('close'))+'">×</button></div>'+body;
+ $('modal').hidden=false;
+ $('closeModal').onclick=closeModal;
+ $('closeModal').focus();
+}
+function closeModal(){
+ $('modal').hidden=true;
+ $('modalBody').innerHTML='';
+ if(dialogTrigger?.isConnected)dialogTrigger.focus();
+ dialogTrigger=null;
+}
 $('modal').onclick=e=>{if(e.target===$('modal'))closeModal()};
-function customClass(){modal('カスタムクラス','一覧にないRobloxのInstanceクラスを追加（表示はエクスポート専用）。','<div class="prop"><label>ClassName</label><input id="customName" placeholder="例: StyleRule"></div><div class="modal-footer"><button class="primary" id="confirmCustom">追加</button></div>');$('confirmCustom').onclick=()=>{let t=$('customName').value.trim();if(!/^[A-Za-z][A-Za-z0-9_]*$/.test(t)){toast('有効なクラス名を入力してください');return}closeModal();addNode(t)}}
-function extraDialog(o){modal('詳細プロパティ','Studioに渡す追加のプロパティをJSONで指定できます。','<div class="info-box">形式：{"PropertyName":{"type":"number","value":123}}<br>型：number, string, boolean, color, vector2, udim, udim2, enum, font, raw（保持のみ）</div><textarea class="code-area" id="extraText">'+esc(JSON.stringify(o.extra||{},null,2))+'</textarea><div class="modal-footer"><button class="primary" id="saveExtra">保存</button></div>');$('saveExtra').onclick=()=>{try{let data=JSON.parse($('extraText').value);if(!data||Array.isArray(data)||typeof data!=='object')throw Error();for(let [k,d] of Object.entries(data)){if(!/^\w+$/.test(k)||!d||!['number','string','boolean','color','vector2','udim','udim2','enum','colorseq','numseq','font','raw'].includes(d.type)||d.value===undefined)throw Error();if(d.type==='enum'&&(!/^\w+$/.test(d.enumType)||!/^\w+$/.test(d.value)))throw Error();}change(()=>o.extra=data);closeModal();toast('詳細プロパティを保存しました')}catch{toast('プロパティのJSON形式を確認してください')}}}
+$('modal').addEventListener('keydown',e=>{
+ if(e.key!=='Tab')return;
+ const focusable=$('modalBody').querySelectorAll('button:not(:disabled),input:not(:disabled),select:not(:disabled),textarea:not(:disabled),a[href]');
+ const first=focusable[0],last=focusable[focusable.length-1];
+ if(e.shiftKey&&document.activeElement===first){e.preventDefault();last.focus()}
+ else if(!e.shiftKey&&document.activeElement===last){e.preventDefault();first.focus()}
+});
+function customClass(){modal(translateUi('customClass'),translateUi('customClassDesc'),'<div class="prop"><label for="customName">ClassName</label><input id="customName" placeholder="' + esc(translateUi('classExample')) + '"></div><div class="modal-footer"><button class="primary" id="confirmCustom">' + esc(translateUi('add')) + '</button></div>');$('confirmCustom').onclick=()=>{let t=$('customName').value.trim();if(!/^[A-Za-z][A-Za-z0-9_]*$/.test(t)){toast(translateUi('invalidClass'));return}closeModal();addNode(t)}}
+function extraDialog(o){modal(translateUi('extraTitle'),translateUi('extraDesc'),'<div class="info-box">' + esc(translateUi('format')) + ' · {"PropertyName":{"type":"number","value":123}}<br>' + esc(translateUi('types')) + ' · number, string, boolean, color, vector2, udim, udim2, enum, colorseq, numseq, font, raw (' + esc(translateUi('rawNote')) + ')</div><textarea class="code-area" id="extraText">'+esc(JSON.stringify(o.extra||{},null,2))+'</textarea><div class="modal-footer"><button class="primary" id="saveExtra">' + esc(translateUi('save')) + '</button></div>');$('saveExtra').onclick=()=>{try{let data=JSON.parse($('extraText').value);if(!data||Array.isArray(data)||typeof data!=='object')throw Error();for(let [k,d] of Object.entries(data)){if(!/^\w+$/.test(k)||!d||!['number','string','boolean','color','vector2','udim','udim2','enum','colorseq','numseq','font','raw'].includes(d.type)||d.value===undefined)throw Error();if(d.type==='enum'&&(!/^\w+$/.test(d.enumType)||!/^\w+$/.test(d.value)))throw Error();}change(()=>o.extra=data);closeModal();toast(translateUi('extraSaved'))}catch{toast(translateUi('extraInvalid'))}}}
 function luaStr(s){return '"'+String(s??'').replace(/\\/g,'\\\\').replace(/"/g,'\\"').replace(/\r/g,'\\r').replace(/\n/g,'\\n').replace(/\t/g,'\\t').replace(/[\x00-\x08\x0b\x0c\x0e-\x1f]/g,c=>'\\'+c.charCodeAt(0).toString().padStart(3,'0'))+'"'}
 const fnum=v=>String(n(v));
 function colorLua(c){c=safeColor(c);return 'Color3.fromRGB('+[1,3,5].map(i=>parseInt(c.slice(i,i+2),16)).join(', ')+')'}
@@ -269,30 +305,66 @@ function luau(){
  lines.push(...fxExportLines(project.nodes));
  lines.push('','print("Blox Canvas import complete. Check Output for unsupported properties.")');return lines.join('\n')
 }
-function exportValue(tab){let data=JSON.stringify(project,null,2);if(tab==='json')return data;if(tab==='ai')return 'Roblox StudioのUIを作成してください。以下はBlox CanvasでデザインしたUIのJSONです。各nodesのtypeはInstanceクラス、parentは親のid、propsはRobloxプロパティです。名前と階層、位置・サイズ (UDim2 = [XScale,XOffset,YScale,YOffset])、色・装飾を保ち、StarterGuiに生成するLuauコードを作ってください。effects配列にはアニメーションプリセット、duration（秒）、delay（秒）、strength、easing、color、enabledが含まれます。対応するTweenServiceとLocalScriptを作成し、無効な効果は実行しないでください。必要なその他のゲームロジックは別途指示します。画像/動画/3Dなど未設定のアセットは推測せず、必要な設定を明示してください。\n\n'+data;return luau()}
-function exportDialog(tab=exportTab){exportTab=tab;modal('UI をエクスポート','Roblox Studio やAIに、編集したUIのデータを渡すことができます。','<div class="tabs"><button data-export="luau">Luau コード</button><button data-export="json">JSON ファイル</button><button data-export="ai">AI用プロンプト</button></div><div id="exportNote" class="info-box"></div><textarea readonly id="exportCode" class="code-area" spellcheck="false"></textarea><div class="modal-footer"><button id="copyExport">コピー</button><button class="primary" id="downloadExport">ファイルを保存</button></div>');
- const setTab=t=>{exportTab=t;$('exportCode').value=exportValue(t);$('exportNote').textContent=t==='luau'?'Studioを編集モードで開き、View → Command Bar にコードを貼り付けて実行してください。StarterGuiに作成され、アニメーションはPlayモードで動作します。':t==='json'?'JSONは編集を再開するためのプロジェクトデータです。インポートで復元できます。AIにも渡せます。':'AIに貼り付けるための指示文と階層データです。ゲームの動作を別途伝えてください。';document.querySelectorAll('[data-export]').forEach(b=>b.classList.toggle('active',b.dataset.export===t))};
+function exportValue(tab){let data=JSON.stringify(project,null,2);if(tab==='json')return data;if(tab==='ai')return translateUi('aiInstructions')+'\n\n'+data;return luau()}
+function exportDialog(tab=exportTab){exportTab=tab;modal(translateUi('exportTitle'),translateUi('exportDesc'),'<div class="tabs"><button data-export="luau">' + esc(translateUi('luauTab')) + '</button><button data-export="json">' + esc(translateUi('jsonTab')) + '</button><button data-export="ai">' + esc(translateUi('promptTab')) + '</button></div><div id="exportNote" class="info-box"></div><textarea readonly id="exportCode" class="code-area" spellcheck="false"></textarea><div class="modal-footer"><button id="copyExport">' + esc(translateUi('copy')) + '</button><button class="primary" id="downloadExport">' + esc(translateUi('download')) + '</button></div>');
+ const setTab=t=>{exportTab=t;$('exportCode').value=exportValue(t);$('exportNote').textContent=t==='luau'?translateUi('luauNote'):t==='json'?translateUi('jsonNote'):translateUi('promptNote');document.querySelectorAll('[data-export]').forEach(b=>b.classList.toggle('active',b.dataset.export===t))};
  document.querySelectorAll('[data-export]').forEach(b=>b.onclick=()=>setTab(b.dataset.export));setTab(tab);
- $('copyExport').onclick=async()=>{try{await navigator.clipboard.writeText($('exportCode').value);toast('コピーしました')}catch{$('exportCode').select();if(document.execCommand('copy'))toast('コピーしました');else toast('テキストを選択してコピーしてください')}};
- $('downloadExport').onclick=()=>{let ext=exportTab==='luau'?'lua':exportTab==='json'?'json':'txt',blob=new Blob([exportValue(exportTab)],{type:'text/plain;charset=utf-8'}),url=URL.createObjectURL(blob),a=document.createElement('a');a.href=url;a.download=(project.name.replace(/[\\/:*?"<>|]+/g,'_')||'UI')+'.'+ext;a.click();setTimeout(()=>URL.revokeObjectURL(url),2000);toast('ファイルを保存しました')}
+ $('copyExport').onclick=async()=>{try{await navigator.clipboard.writeText($('exportCode').value);toast(translateUi('copied'))}catch{$('exportCode').select();if(document.execCommand('copy'))toast(translateUi('copied'));else toast(translateUi('copyFallback'))}};
+ $('downloadExport').onclick=()=>{let ext=exportTab==='luau'?'lua':exportTab==='json'?'json':'txt',blob=new Blob([exportValue(exportTab)],{type:'text/plain;charset=utf-8'}),url=URL.createObjectURL(blob),a=document.createElement('a');a.href=url;a.download=(project.name.replace(/[\\/:*?"<>|]+/g,'_')||'UI')+'.'+ext;a.click();setTimeout(()=>URL.revokeObjectURL(url),2000);toast(translateUi('downloaded'))}
 }
-function importDialog(){modal('プロジェクトをインポート','Blox Canvas形式と Robloxの階層形式（className / properties / children）のJSONに対応。AIが生成した階層形式も自動変換します。','<div class="modal-footer" style="justify-content:flex-start"><button id="chooseFile">▧ JSON ファイルを選択</button></div><textarea class="code-area" id="importText" placeholder="Blox Canvas / Roblox階層JSONをここに貼り付け"></textarea><div class="modal-footer"><button class="primary" id="confirmImport">インポート</button></div>');$('chooseFile').onclick=()=>$('fileInput').click();$('confirmImport').onclick=()=>{try{const raw=parseImportText($('importText').value),external=!isNativeProject(raw),imported=normalize(raw);change(()=>{project=imported;selected=project.nodes[0]?.id||null;zoomFactor=1;collapsed.clear();for(const o of project.nodes){if(o.parent&&childOf(o.id).length)collapsed.add(o.id)}});closeModal();toast(imported.nodes.length+' 要素を'+(external?'変換・':'')+'インポートしました')}catch(e){toast(e.message)}}}
-$('fileInput').onchange=async e=>{let f=e.target.files[0];if(f){if(f.size>5e6){toast('ファイルサイズが大きすぎます');return}if($('importText'))$('importText').value=await f.text();e.target.value=''}};
-function templateDialog(){modal('テンプレート','テンプレートを選択すると現在のプロジェクトが置き換わります。元に戻す操作が可能です。','<div class="template-grid">'+[['adventure','Adventure Menu','ゲーム開始メニュー','ADVENTURE','START GAME'],['shop','Item Shop','アイテム表示・購入画面','ITEM SHOP','250 COINS'],['hud','Player HUD','プレイヤー情報とホットバー','LEVEL 12','▰ ▰ ▰ ▱'],['blank','Blank Canvas','空のScreenGui','＋','New UI']].map(t=>'<button class="template-card" data-template="'+t[0]+'"><div class="template-thumb"><div class="template-mini"><b>'+t[3]+'</b><i>'+t[4]+'</i></div></div><strong>'+t[1]+'</strong><small>'+t[2]+'</small></button>').join('')+'</div>');document.querySelectorAll('[data-template]').forEach(b=>b.onclick=()=>{change(()=>{project=template(b.dataset.template);selected=project.nodes[0]?.id||null;zoomFactor=1;collapsed.clear()});closeModal();toast('テンプレートを読み込みました')})}
-function newProject(){modal('新規プロジェクト','現在のデザインは元に戻す操作で復元できます。','<div class="prop"><label>プロジェクト名</label><input id="newName" value="Untitled UI"></div><div class="modal-footer"><button class="primary" id="createNew">新規作成</button></div>');$('createNew').onclick=()=>{const name=$('newName').value.trim();change(()=>{project=template('blank');project.name=name||'Untitled UI';selected=project.nodes[0].id;zoomFactor=1;collapsed.clear()});closeModal();toast('新しいプロジェクトを作成しました')}}
-function help(){modal('Blox Canvas の使い方','Roblox StudioのUI設計をブラウザ上で完結。','<ol class="help-list"><li>コンポーネントをクリックして追加します。階層で親要素を選択すると、その子として配置できます。</li><li>キャンバスで要素をドラッグして位置調整、四隅をドラッグしてサイズ変更。プロパティで正確な値や色を変更できます。</li><li>Position・Size の XS/YS は親のサイズに対する割合、XO/YO はピクセルです。スマホやデスクトップサイズで確認できます。</li><li>装飾・レイアウトを追加し、UIを調整します。GUIを選択して「✦ FX」から動きや装飾をワンクリックで追加できます。時間・強さ・色などを調整して、プレビューモードで確認できます。</li><li>エクスポートからLuauコードをStudioに貼り付けるか、JSON・AI用プロンプトを保存します。インポートはBlox Canvas形式に加え、className / properties / children の階層型JSONにも対応しています。</li></ol><div class="info-box">ブラウザはRobloxエンジンそのものではありません。RobloxアセットのID、動画、3D、スタイルシートや一部の複雑な制約は近似・プレースホルダーまたは書き出し専用です。ゲームの動作やイベントはStudioで実装してください。</div><p><a href="https://create.roblox.com/docs/ui" target="_blank" rel="noopener">Roblox Creator Hub UI ドキュメント</a></p>')}
+function importDialog(){modal(translateUi('importTitle'),translateUi('importDesc'),'<div class="modal-footer" style="justify-content:flex-start"><button id="chooseFile">' + esc(translateUi('chooseJson')) + '</button></div><textarea class="code-area" id="importText" aria-label="' + esc(translateUi('importPlaceholder')) + '" placeholder="' + esc(translateUi('importPlaceholder')) + '"></textarea><div class="modal-footer"><button class="primary" id="confirmImport">' + esc(translateUi('import')) + '</button></div>');$('chooseFile').onclick=()=>$('fileInput').click();$('confirmImport').onclick=()=>{try{const raw=parseImportText($('importText').value),external=!isNativeProject(raw),imported=normalize(raw);change(()=>{project=imported;selected=project.nodes[0]?.id||null;zoomFactor=1;collapsed.clear();for(const o of project.nodes){if(o.parent&&childOf(o.id).length)collapsed.add(o.id)}});closeModal();toast(translateUi(external?'converted':'imported',{count:imported.nodes.length}))}catch(e){toast(e instanceof SyntaxError ? translateUi("badJson") : e.message)}}}
+$('fileInput').onchange=async e=>{
+ const file=e.target.files[0],input=$('importText');
+ e.target.value='';
+ if(!file||!input)return;
+ if(file.size>5e6){toast(translateUi('fileTooBig'));return}
+ try{const value=await file.text();if(input.isConnected)input.value=value}
+ catch{toast(translateUi('importFileRead'))}
+};
+function templateDialog(){modal(translateUi('templates'),translateUi('templateDesc'),'<div class="template-grid">'+[['adventure',translateUi('adventure'),translateUi('adventureDesc'),'ADVENTURE','START GAME'],['shop',translateUi('shop'),translateUi('shopDesc'),'ITEM SHOP','250 COINS'],['hud',translateUi('hud'),translateUi('hudDesc'),'LEVEL 12','▰ ▰ ▰ ▱'],['blank',translateUi('blank'),translateUi('blankDesc'),'＋','New UI']].map(t=>'<button class="template-card" data-template="'+t[0]+'"><div class="template-thumb"><div class="template-mini"><b>'+t[3]+'</b><i>'+t[4]+'</i></div></div><strong>'+t[1]+'</strong><small>'+t[2]+'</small></button>').join('')+'</div>');document.querySelectorAll('[data-template]').forEach(b=>b.onclick=()=>{change(()=>{project=template(b.dataset.template);selected=project.nodes[0]?.id||null;zoomFactor=1;collapsed.clear()});closeModal();toast(translateUi('templateLoaded'))})}
+function newProject(){modal(translateUi('newTitle'),translateUi('newDesc'),'<div class="prop"><label for="newName">' + esc(translateUi('projectName')) + '</label><input id="newName" value="Untitled UI"></div><div class="modal-footer"><button class="primary" id="createNew">' + esc(translateUi('create')) + '</button></div>');$('createNew').onclick=()=>{const name=$('newName').value.trim();change(()=>{project=template('blank');project.name=name||'Untitled UI';selected=project.nodes[0].id;zoomFactor=1;collapsed.clear()});closeModal();toast(translateUi('projectCreated'))}}
+function help(){
+ const steps=['helpComponents','helpCanvas','helpSize','helpFx','helpExport'];
+ modal(translateUi('helpTitle'),translateUi('helpDesc'),'<ol class="help-list">'+steps.map(key=>'<li>'+esc(translateUi(key))+'</li>').join('')+'</ol><div class="info-box">'+esc(translateUi('helpLimits'))+'</div><p><a href="https://create.roblox.com/docs/ui" target="_blank" rel="noopener">'+esc(translateUi('docs'))+'</a></p>');
+}
 $('fxGalleryBtn').onclick=fxGallery;$('fxQuickBtn').onclick=fxGallery;
 $('componentSearch').oninput=renderComponents;$('rootBtn').onclick=()=>addNode('ScreenGui');$('undoBtn').onclick=()=>history(true);$('redoBtn').onclick=()=>history(false);$('duplicateBtn').onclick=duplicate;$('deleteBtn').onclick=remove;$('newBtn').onclick=newProject;$('templatesBtn').onclick=templateDialog;$('exportBtn').onclick=()=>exportDialog();$('importBtn').onclick=importDialog;$('helpBtn').onclick=help;
-$('unparentBtn').onclick=()=>{let o=active();if(!o)return;let root=project.nodes.find(c=>isRoot(c.type));if(isModifier(o.type)){toast('装飾・レイアウトにはGUIの親要素が必要です');return}reparent(o.id,isGui(o.type)?root?.id||null:null)};
-$('projectName').onchange=e=>change(()=>project.name=e.target.value.trim()||'Untitled UI');$('gridBtn').onclick=()=>{grid=!grid;$('gridBtn').classList.toggle('active',grid);renderStage()};$('snapBtn').onclick=()=>{snap=!snap;$('snapBtn').classList.toggle('active',snap)};
+$('unparentBtn').onclick=()=>{let o=active();if(!o)return;let root=project.nodes.find(c=>isRoot(c.type));if(isModifier(o.type)){toast(translateUi('modifierParent'));return}reparent(o.id,isGui(o.type)?root?.id||null:null)};
+$('projectName').onchange=e=>change(()=>project.name=e.target.value.trim()||'Untitled UI');$('gridBtn').onclick=()=>{grid=!grid;$('gridBtn').classList.toggle('active',grid);$('gridBtn').setAttribute('aria-pressed',grid);renderStage()};$('snapBtn').onclick=()=>{snap=!snap;$('snapBtn').classList.toggle('active',snap);$('snapBtn').setAttribute('aria-pressed',snap)};
 $('zoomMinus').onclick=()=>{zoomFactor=clamp(zoomFactor*.8,.25,4);renderStage()};$('zoomPlus').onclick=()=>{zoomFactor=clamp(zoomFactor*1.25,.25,4);renderStage()};$('fitBtn').onclick=()=>{zoomFactor=1;renderStage()};
-$('device').onchange=e=>{let v=e.target.value;if(v==='custom'){modal('カスタム画面サイズ','幅と高さをピクセル単位で設定します。','<div class="prop"><label>Width</label><input id="customW" type="number" value="'+project.width+'" min="160" max="3840"></div><div class="prop"><label>Height</label><input id="customH" type="number" value="'+project.height+'" min="160" max="3840"></div><div class="modal-footer"><button class="primary" id="setDevice">適用</button></div>');$('setDevice').onclick=()=>{change(()=>{project.width=clamp(n($('customW').value,960),160,3840);project.height=clamp(n($('customH').value,540),160,3840);zoomFactor=1});closeModal()};return}let [w,h]=v.split(',').map(Number);change(()=>{project.width=w;project.height=h;zoomFactor=1})};
-document.querySelectorAll('[data-bg]').forEach(b=>b.onclick=()=>{bg=b.dataset.bg;document.querySelectorAll('[data-bg]').forEach(v=>v.classList.toggle('active',v===b));renderStage()});
-function togglePreview(){preview=!preview;document.body.classList.toggle('previewing',preview);$('previewBtn').innerHTML=preview?'■ 編集に戻る':'<span>▶</span> プレビュー';$('previewBtn').classList.toggle('active',preview);document.querySelector('.canvas-label').innerHTML=preview?'<span class="dot green"></span> プレビューモード':'<span class="dot purple"></span> デザインモード';requestAnimationFrame(renderStage);if(preview)toast('プレビュー：ボタン・入力欄・アニメーションを確認できます')}
+$('device').onchange=e=>{let v=e.target.value;if(v==='custom'){modal(translateUi('customSize'),translateUi('customSizeDesc'),'<div class="prop"><label for="customW">' + esc(translateUi('width')) + '</label><input id="customW" type="number" value="'+project.width+'" min="160" max="3840"></div><div class="prop"><label for="customH">' + esc(translateUi('height')) + '</label><input id="customH" type="number" value="'+project.height+'" min="160" max="3840"></div><div class="modal-footer"><button class="primary" id="setDevice">' + esc(translateUi('apply')) + '</button></div>');$('setDevice').onclick=()=>{change(()=>{project.width=clamp(n($('customW').value,960),160,3840);project.height=clamp(n($('customH').value,540),160,3840);zoomFactor=1});closeModal()};return}let [w,h]=v.split(',').map(Number);change(()=>{project.width=w;project.height=h;zoomFactor=1})};
+document.querySelectorAll('[data-bg]').forEach(b=>b.onclick=()=>{bg=b.dataset.bg;document.querySelectorAll('[data-bg]').forEach(v=>{v.classList.toggle('active',v===b);v.setAttribute('aria-pressed',v===b)});renderStage()});
+function renderViewLabels(){
+ $('previewLabel').textContent=translateUi(preview?'exitPreview':'preview');
+ $('previewIcon').textContent=preview?'■':'▶';
+ $('modeLabel').textContent=translateUi(preview?'previewMode':'designMode');
+}
+function togglePreview(){
+ preview=!preview;
+ document.body.classList.toggle('previewing',preview);
+ $('previewBtn').classList.toggle('active',preview);
+ renderViewLabels();
+ requestAnimationFrame(renderStage);
+ if(preview)toast(translateUi('previewHint'));
+}
 $('previewBtn').onclick=togglePreview;
 $('stage').onpointerdown=e=>{if(!preview&&!e.target.closest('[data-gui],.handle'))select(null)};
 $('stage').ondragover=e=>{e.preventDefault();e.dataTransfer.dropEffect='copy'};
 $('stage').ondrop=e=>{e.preventDefault();let t=e.dataTransfer.getData('application/blox-type');if(t){let parent=e.target.closest('[data-gui]')?.dataset.gui||project.nodes.find(o=>isRoot(o.type))?.id;addNode(t,parent,{x:e.clientX,y:e.clientY})}};
 document.addEventListener('keydown',e=>{if(e.key==='Escape'){if(!$('modal').hidden)closeModal();else if(preview)togglePreview();else select(null);return}if(e.target.matches('input,textarea,select')||!$('modal').hidden||preview)return;let ctrl=e.ctrlKey||e.metaKey,k=e.key.toLowerCase();if(ctrl&&k==='z'){e.preventDefault();history(!e.shiftKey)}else if(ctrl&&k==='y'){e.preventDefault();history(false)}else if(ctrl&&k==='d'){e.preventDefault();duplicate()}else if(e.key==='Delete'||e.key==='Backspace'){e.preventDefault();remove()}else if(e.key.startsWith('Arrow')&&active()&&isGui(active().type)){e.preventDefault();let o=active(),step=e.shiftKey?10:1;change(()=>{o.props.Position[1]+=(e.key==='ArrowRight'?step:e.key==='ArrowLeft'?-step:0);o.props.Position[3]+=(e.key==='ArrowDown'?step:e.key==='ArrowUp'?-step:0)})}});
 let resizeFrame;new ResizeObserver(()=>{cancelAnimationFrame(resizeFrame);resizeFrame=requestAnimationFrame(renderStage)}).observe($('stageArea'));
-renderComponents();render();save();
+function renderLanguage(){
+ localizeDocument();
+ $('language').value=uiLanguage;
+ renderSaveStatus();
+ renderViewLabels();
+ renderComponents();
+ render();
+}
+$('language').onchange=e=>{
+ setUiLanguage(e.target.value);
+ $('toast').classList.remove('show');
+ renderLanguage();
+};
+renderLanguage();
+save();

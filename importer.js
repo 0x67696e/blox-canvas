@@ -113,17 +113,17 @@ function nestedRoots(data) {
 function adaptImportedProject(data) {
   if(isNativeProject(data))return data;
   const roots=nestedRoots(data);
-  if(!roots?.length)throw Error('対応しているJSON形式ではありません。Blox CanvasのJSON、または className / properties / children 形式を貼り付けてください。');
+  if(!roots?.length)throw Error(translateUi('unsupportedJson'));
   const nodes=[];
   function visit(raw,parent,depth) {
-    if(!raw||typeof raw!=='object'||Array.isArray(raw))throw Error('不正な階層データがあります。');
-    if(nodes.length>=IMPORT_MAX_NODES)throw Error('インポートできる要素は1000個までです。');
-    if(depth>100)throw Error('UI階層が深すぎます。');
+    if(!raw||typeof raw!=='object'||Array.isArray(raw))throw Error(translateUi('badTree'));
+    if(nodes.length>=IMPORT_MAX_NODES)throw Error(translateUi('tooManyNodes'));
+    if(depth>100)throw Error(translateUi('treeTooDeep'));
     const type=raw.className??raw.ClassName??raw.type;
-    if(typeof type!=='string'||!/^\w+$/.test(type))throw Error('className がない、または無効な要素があります。');
+    if(typeof type!=='string'||!/^\w+$/.test(type))throw Error(translateUi('badClassName'));
     const id='import_'+(nodes.length+1),props=defaults(type),extra=Object.create(null),defs=Object.hasOwn(SCHEMA,type)?SCHEMA[type].props:{};
     const original=raw.properties??raw.Properties??raw.props??{};
-    if(!original||typeof original!=='object'||Array.isArray(original))throw Error('properties はオブジェクトで指定してください。');
+    if(!original||typeof original!=='object'||Array.isArray(original))throw Error(translateUi('badProperties'));
     // Use conservative neutral Roblox-style defaults when absent from the external tree.
     if(isGui(type)){
       props.Position=[0,0,0,0];props.Size=[0,100,0,100];props.BackgroundColor3='#ffffff';props.BackgroundTransparency=0;props.BorderColor3='#000000';props.BorderSizePixel=1;
@@ -142,7 +142,7 @@ function adaptImportedProject(data) {
     const name=String(raw.name??raw.Name??original.Name??type).slice(0,250);
     nodes.push({id,type,name,parent,props,extra,effects:isGui(type)?fxNormalize(raw.effects):[]});
     const children=raw.children??raw.Children??[];
-    if(!Array.isArray(children))throw Error('children は配列で指定してください。');
+    if(!Array.isArray(children))throw Error(translateUi('badChildren'));
     for(const child of children)visit(child,id,depth+1);
   }
   for(const root of roots)visit(root,null,0);
