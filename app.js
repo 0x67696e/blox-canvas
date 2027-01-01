@@ -12,7 +12,7 @@ let project,selected=null,undo=[],redo=[],collapsed=new Set(),grid=true,snap=tru
 const childOf=id=>project.nodes.filter(o=>o.parent===id);
 const get=id=>project.nodes.find(o=>o.id===id);
 const active=()=>get(selected);
-const classIcon=t=>'<span class="class-icon '+(SCHEMA[t]?.group==='layouts'?'layout':isModifier(t)?'modifier':isRoot(t)||!isGui(t)?'other':'')+'">'+esc(SCHEMA[t]?.icon||'◆')+'</span>';
+const classIcon=t=>'<span aria-hidden="true" class="class-icon '+(SCHEMA[t]?.group==='layouts'?'layout':isModifier(t)?'modifier':isRoot(t)||!isGui(t)?'other':'')+'">'+esc(SCHEMA[t]?.icon||'◆')+'</span>';
 const propPos=(x,y)=>[0,x,0,y],propSize=(x,y)=>[0,x,0,y];
 const textP=(text,size=18,fg='#f4f5fb',extra={})=>({Text:text,TextSize:size,TextColor3:fg,BackgroundTransparency:1,...extra});
 function template(which='adventure'){
@@ -100,20 +100,36 @@ function toast(message){$('toast').textContent=message;$('toast').classList.add(
 function select(id){selected=id;renderTree();renderInspector();renderSelection();updateStatus()}
 function typeName(t){return SCHEMA[t]?.name||t}
 function renderTree(){
+ const focused=document.activeElement;
+ const row=focused.closest('.tree-row');
+ const previousIndex=row && [...$('tree').children].indexOf(row);
  let out='';
  function walk(o,depth){let ch=childOf(o.id),expanded=!collapsed.has(o.id);
- out+='<div class="tree-row '+(o.id===selected?'selected':'')+'" data-id="'+esc(o.id)+'" draggable="true" style="padding-left:'+Math.min(7+depth*15,100)+'px" title="'+esc(o.type)+'"><button class="tree-toggle" aria-label="' + esc(translateUi('toggleLayer',{name:o.name})) + '" aria-expanded="'+expanded+'" data-toggle="'+esc(o.id)+'" '+(!ch.length?'style="visibility:hidden"':'')+'>'+ (expanded?'⌄':'›')+'</button>'+classIcon(o.type)+'<span class="tree-name">'+esc(o.name)+'</span>'+((o.effects||[]).some(f=>f.enabled)?'<span class="tree-fx" title="' + esc(translateUi('hasAnimation')) + '">✦</span>':'')+'<span class="tree-type">'+esc(o.type)+'</span></div>';
+ out+='<div class="tree-row '+(o.id===selected?'selected':'')+'" data-id="'+esc(o.id)+'" draggable="true" style="padding-left:'+Math.min(7+depth*15,100)+'px" title="'+esc(o.type)+'"><button class="tree-toggle" aria-label="' + esc(translateUi('toggleLayer',{name:o.name})) + '" aria-expanded="'+expanded+'" data-toggle="'+esc(o.id)+'" '+(!ch.length?'style="visibility:hidden"':'')+'>'+ (expanded?'⌄':'›')+'</button><button class="layer-select" aria-pressed="'+(o.id===selected)+'" title="'+esc(o.name+' · '+o.type)+'">'+classIcon(o.type)+'<span class="tree-name">'+esc(o.name||o.type)+'</span>'+((o.effects||[]).some(f=>f.enabled)?'<span class="tree-fx" role="img" aria-label="' + esc(translateUi('hasAnimation')) + '" title="' + esc(translateUi('hasAnimation')) + '">✦</span>':'')+'<span class="tree-type">'+esc(o.type)+'</span></button></div>';
  if(expanded)ch.forEach(c=>walk(c,depth+1))
  }
  project.nodes.filter(o=>!o.parent).forEach(o=>walk(o,0));$('tree').innerHTML=out||'<div class="inspector-empty">' + esc(translateUi('layersEmpty')) + '</div>';$('nodeCount').textContent=project.nodes.length;
  $('tree').querySelectorAll('.tree-row').forEach(el=>{
-  el.onclick=e=>{if(e.target.dataset.toggle){let id=e.target.dataset.toggle;collapsed.has(id)?collapsed.delete(id):collapsed.add(id);renderTree()}else select(el.dataset.id)};
+  const id=el.dataset.id;
+  el.querySelector('.tree-toggle').onclick=()=>{
+   collapsed.has(id)?collapsed.delete(id):collapsed.add(id);
+   renderTree();
+  };
+  el.querySelector('.layer-select').onclick=()=>select(id);
   el.ondragstart=e=>{e.dataTransfer.setData('application/blox-node',el.dataset.id);e.dataTransfer.effectAllowed='move'};
   el.ondragover=e=>{e.preventDefault();el.classList.add('drag-over')};el.ondragleave=()=>el.classList.remove('drag-over');
   el.ondrop=e=>{e.preventDefault();el.classList.remove('drag-over');const id=e.dataTransfer.getData('application/blox-node');const t=e.dataTransfer.getData('application/blox-type');if(id)reparent(id,el.dataset.id);else if(t)addNode(t,el.dataset.id)};
  });
+ if(row){
+  const rows=[...$('tree').querySelectorAll('.tree-row')];
+  const target=rows.find(r=>r.dataset.id===row.dataset.id) || rows[Math.min(previousIndex,rows.length-1)];
+  const toggle=target?.querySelector('.tree-toggle');
+  const keepToggle=toggle && focused.matches('.tree-toggle') && toggle.style.visibility!=='hidden';
+  (keepToggle ? toggle : target?.querySelector('.layer-select') || $('rootBtn')).focus();
+ }
 }
-function renderComponents(){let q=$('componentSearch').value.trim().toLowerCase(),h='';for(const g of CLASS_GROUPS){let types=Object.keys(SCHEMA).filter(t=>SCHEMA[t].group===g&&t.toLowerCase().includes(q));if(!types.length)continue;h+='<div class="component-heading">'+esc(translateUi(g))+'</div><div class="component-grid">'+types.map(t=>'<button class="component" draggable="true" data-type="'+esc(t)+'" title="'+esc(t)+'">'+classIcon(t)+'<span>'+esc(t)+'</span></button>').join('')+'</div>'}
+function renderComponents(){let q=$('componentSearch').value.trim().toLowerCase(),h='';for(const g of CLASS_GROUPS){let types=Object.keys(SCHEMA).filter(t=>SCHEMA[t].group===g&&t.toLowerCase().includes(q));if(!types.length)continue;h+='<div class="component-heading">'+esc(translateUi(g))+'</div><div class="component-grid">'+types.map(t=>'<button class="component" translate="no" draggable="true" data-type="'+esc(t)+'" title="'+esc(t)+'">'+classIcon(t)+'<span>'+esc(t)+'</span></button>').join('')+'</div>'}
+ if(!h)h='<div role="status" class="inspector-empty">'+esc(translateUi('noComponents'))+'</div>';
  h+='<div class="component-heading">' + esc(translateUi('other')) + '</div><button id="customType" class="component" style="width:100%">+ ' + esc(translateUi('customClass')) + '</button>';$('components').innerHTML=h;$('components').querySelectorAll('[data-type]').forEach(b=>{b.onclick=()=>addNode(b.dataset.type);b.ondragstart=e=>{e.dataTransfer.setData('application/blox-type',b.dataset.type);e.dataTransfer.effectAllowed='copy'}});$('customType').onclick=()=>customClass();
 }
 function bestParent(type,p){
@@ -177,7 +193,7 @@ function drawGui(f,container){
   inner.style.cssText+=';font-family:'+(/Code/.test(p.Font)?'monospace':/Antique|Fantasy/.test(p.Font)?'serif':'Arial, sans-serif')+';font-weight:'+(/Bold|Black/.test(p.Font)?700:400)+';font-size:'+size+'px;color:'+rgba(p.TextColor3,p.TextTransparency)+';justify-content:'+({Left:'flex-start',Center:'center',Right:'flex-end'}[p.TextXAlignment]||'center')+';align-items:'+({Top:'flex-start',Center:'center',Bottom:'flex-end'}[p.TextYAlignment]||'center')+';text-align:'+String(p.TextXAlignment||'Center').toLowerCase()+';white-space:'+(p.TextWrapped?'pre-wrap':'pre')+';line-height:'+n(p.LineHeight,1.2)+';';
  if(cm.UIShadow?.Enabled&&cm.UIShadow.Mode==='Text'){const sh=cm.UIShadow,[sx,sy]=u2(sh.Offset,w,h);inner.style.textShadow=sx+'px '+sy+'px '+Math.max(0,uv(sh.BlurRadius,Math.min(w,h)))+'px '+rgba(sh.Color,sh.Transparency)}
  if(n(p.TextStrokeTransparency,1)<1)inner.style.webkitTextStroke='0.7px '+rgba(p.TextStrokeColor3,p.TextStrokeTransparency);
- if(o.type==='TextBox'&&preview){let inp=document.createElement(p.MultiLine?'textarea':'input');inp.className='gui-input';inp.value=txt;inp.placeholder=p.PlaceholderText||'';inp.readOnly=!p.TextEditable;inner.append(inp)}else{inner.textContent=txt||p.PlaceholderText||'';if(!txt&&p.PlaceholderText)inner.style.color=safeColor(p.PlaceholderColor3)}
+ if(o.type==='TextBox'&&preview){let inp=document.createElement(p.MultiLine?'textarea':'input');inp.className='gui-input';inp.setAttribute('aria-label',o.name||o.type);inp.autocomplete='off';inp.name=o.id;inp.value=txt;inp.placeholder=p.PlaceholderText||'';inp.readOnly=!p.TextEditable;inner.append(inp)}else{inner.textContent=txt||p.PlaceholderText||'';if(!txt&&p.PlaceholderText)inner.style.color=safeColor(p.PlaceholderColor3)}
  }else if(IMAGE_TYPES.has(o.type)){
   if(validImg(p.Image)){let img=document.createElement('img');img.src=p.Image;img.alt='';img.referrerPolicy='no-referrer';img.style.cssText='width:100%;height:100%;object-fit:'+({Fit:'contain',Crop:'cover',Stretch:'fill',Slice:'fill',Tile:'contain'}[p.ScaleType]||'contain')+';opacity:'+clamp(1-n(p.ImageTransparency),0,1);img.onerror=()=>{img.remove();inner.classList.add('gui-placeholder');inner.textContent=translateUi('failedImage')};inner.append(img)}else{inner.classList.add('gui-placeholder');inner.innerHTML='<span class="image-icon">▧</span><span>'+esc(p.Image?translateUi('robloxAsset'):translateUi('image'))+'</span>'}
  }else if(['ViewportFrame','VideoFrame','InputActionLabel'].includes(o.type)){inner.classList.add('gui-placeholder');inner.innerHTML='<span class="image-icon">'+esc(SCHEMA[o.type].icon)+'</span><span>'+esc(o.type)+'</span>'}
@@ -188,6 +204,8 @@ function drawGui(f,container){
  else if(cm.UIDragDetector?.Enabled){el.style.cursor='grab';el.addEventListener('pointerdown',e=>{if(e.target.closest('input,textarea'))return;e.stopPropagation();startDrag(e,o,'preview')})}
  container.append(el);
 }
+const reduceMotion=matchMedia('(prefers-reduced-motion: reduce)');
+reduceMotion.addEventListener('change',()=>{if(preview)renderStage()});
 function renderStage(){
  const area=$('stageArea'),stage=$('stage'),content=$('stageContent'),w=project.width,h=project.height;
  let fit=Math.min((Math.max(100,area.clientWidth-60))/w,(Math.max(100,area.clientHeight-68))/h,1.5);scale=Math.max(.05,fit*zoomFactor);
@@ -196,7 +214,7 @@ function renderStage(){
  content.style.width=w+'px';content.style.height=h+'px';content.style.transform='scale('+scale+')';content.innerHTML='';
  const roots=project.nodes.filter(o=>!o.parent).sort((a,b)=>n(a.props.DisplayOrder)-n(b.props.DisplayOrder));
  for(const o of roots){if(isRoot(o.type)){if(o.props.Enabled===false)continue;let el=document.createElement('div');el.className='gui-root';el.dataset.root=o.id;content.append(el);childrenInfo(o,w,h).forEach(f=>drawGui(f,el))}else if(isGui(o.type)){let fake={id:null};childrenInfo(fake,w,h).filter(f=>f.o===o).forEach(f=>drawGui(f,content))}else if(o.type==='Folder'){childrenInfo(o,w,h).forEach(f=>drawGui(f,content))}}
- if(preview){for(const o of project.nodes){if(!(o.effects||[]).some(f=>f.enabled))continue;const el=content.querySelector('[data-gui="'+o.id+'"]');if(el)startPreviewFx(el,o)}}
+ if(preview&&!reduceMotion.matches){for(const o of project.nodes){if(!(o.effects||[]).some(f=>f.enabled))continue;const el=content.querySelector('[data-gui="'+o.id+'"]');if(el)startPreviewFx(el,o)}}
  $('canvasDim').textContent=w+' × '+h;$('stageWidthLabel').textContent=w+' px';$('zoomLabel').textContent=Math.round(scale*100)+'%';$('emptyHint').style.display=project.nodes.some(o=>isGui(o.type))?'none':'block';
  renderSelection();
 }
@@ -227,6 +245,14 @@ function field(key,d,value){if(Array.isArray(d.value))return vectorField(key,d,v
  return '<div class="prop"><label for="'+esc(id)+'">'+esc(key)+'</label>'+input+'</div>';
 }
 const openSections=new Map();
+function prepareFields(container){
+ for(const input of container.querySelectorAll('input,select,textarea')){
+  const data=input.dataset;
+  input.name=input.id || [data.key||data.color||data.fxField,data.index].filter(Boolean).join('-');
+  input.autocomplete='off';
+  if(input.matches('.code-area,#customName'))input.spellcheck=false;
+ }
+}
 function renderInspector(){
  let el=$('inspector'),o=active();if(!o){el.innerHTML='<div class="inspector-empty"><strong>' + esc(translateUi('selectLayer')) + '</strong><p>' + esc(translateUi('inspectorHint')) + '</p></div>';return}
  let scroll=el.scrollTop,defs=SCHEMA[o.type]?.props||{},groups={};for(const [k,d] of Object.entries(defs)){let cat=propCategory(k);(groups[cat]??=[]).push(field(k,d,o.props[k]??d.value))}
@@ -239,8 +265,9 @@ function renderInspector(){
  (SCHEMA[o.type]?.note?'<div style="padding:0 12px"><div class="inline-note">'+esc(translateUi(SCHEMA[o.type].note))+'</div></div>':'')+
  section('extraProperties',Object.entries(o.extra||{}).map(([k,v])=>'<div class="prop"><label>'+esc(k)+'</label><span class="muted" title="'+esc(JSON.stringify(v.value))+'">'+esc(v.type)+'</span></div>').join('')+'<button id="extraBtn" style="width:100%;font-size:12px;margin-top:4px">' + esc(translateUi('editExtra')) + '</button><p class="inline-note">' + esc(translateUi('extraNote')) + '</p>',false)+
  '<div class="inspector-actions"><button id="addCorner">＋ UICorner</button><button id="addStroke">＋ UIStroke</button><button id="addGradient">＋ UIGradient</button></div>';
+ prepareFields(el);
  el.scrollTop=scroll;el.querySelectorAll('details').forEach(d=>d.addEventListener('toggle',()=>openSections.set(d.dataset.section,d.open)));
- $('nameField').onchange=e=>{change(()=>o.name=e.target.value.trim()||o.type)};if($('parentField'))$('parentField').onchange=e=>reparent(o.id,e.target.value||null);
+ $('nameField').onchange=e=>{change(()=>o.name=e.target.value.trim()||o.type,{inspect:false});e.target.value=o.name;el.querySelector('.selected-summary strong').textContent=o.name};if($('parentField'))$('parentField').onchange=e=>{reparent(o.id,e.target.value||null);$('parentField').value=o.parent||'';if(document.activeElement===document.body)$('parentField').focus()};
  el.querySelectorAll('[data-key]').forEach(inp=>{
   let commit=()=>{let key=inp.dataset.key,d=defs[key],v;if(!d)return;if(inp.dataset.index!==undefined){let ar=clone(o.props[key]);let idx=+inp.dataset.index;ar[idx]=d.type==='colorseq'?safeColor(inp.value):n(inp.value);v=ar}else if(d.type==='boolean')v=inp.checked;else if(d.type==='number')v=clamp(n(inp.value,d.value),d.min??-1e8,d.max??1e8);else if(d.type==='color')v=safeColor(inp.value);else v=inp.value;
    if(JSON.stringify(v)===JSON.stringify(o.props[key]))return;change(()=>{o.props[key]=v;if(key==='Font'&&o.extra?.FontFace)delete o.extra.FontFace;},{inspect:false,tree:false});if(d.type==='color'){el.querySelector('[data-color="'+key+'"]').value=v;inp.value=v}
@@ -258,9 +285,32 @@ function updateStatus(){
 }
 function render({inspect=true,tree=true}={}){if(tree)renderTree();if(inspect)renderInspector();renderStage();updateStatus()}
 let dialogTrigger;
+function fieldError(input,message){
+ const error=document.createElement('div');
+ error.className='field-error';
+ error.id=input.id+'Error';
+ error.setAttribute('role','alert');
+ $(error.id)?.remove();
+ input.after(error);
+ input.setAttribute('aria-invalid','true');
+ input.setAttribute('aria-describedby',error.id);
+ error.textContent=message;
+ input.focus();
+ input.oninput=()=>{
+  error.remove();
+  input.removeAttribute('aria-invalid');
+  input.removeAttribute('aria-describedby');
+  input.oninput=null;
+ };
+}
+function setBackgroundInert(value){
+ document.querySelectorAll('.skip,.app-header,.toolbar,.workspace,.app-footer').forEach(el=>el.inert=value);
+}
 function modal(title,desc,body){
  if($('modal').hidden)dialogTrigger=document.activeElement;
  $('modalBody').innerHTML='<div class="modal-header"><div><h2 id="dialogTitle">'+esc(title)+'</h2><p>'+esc(desc)+'</p></div><button class="close" id="closeModal" aria-label="'+esc(translateUi('close'))+'">×</button></div>'+body;
+ prepareFields($('modalBody'));
+ setBackgroundInert(true);
  $('modal').hidden=false;
  $('closeModal').onclick=closeModal;
  $('closeModal').focus();
@@ -268,7 +318,9 @@ function modal(title,desc,body){
 function closeModal(){
  $('modal').hidden=true;
  $('modalBody').innerHTML='';
- if(dialogTrigger?.isConnected)dialogTrigger.focus();
+ setBackgroundInert(false);
+ const trigger=dialogTrigger?.isConnected?dialogTrigger:$(dialogTrigger?.id);
+ trigger?.focus();
  dialogTrigger=null;
 }
 $('modal').onclick=e=>{if(e.target===$('modal'))closeModal()};
@@ -279,8 +331,8 @@ $('modal').addEventListener('keydown',e=>{
  if(e.shiftKey&&document.activeElement===first){e.preventDefault();last.focus()}
  else if(!e.shiftKey&&document.activeElement===last){e.preventDefault();first.focus()}
 });
-function customClass(){modal(translateUi('customClass'),translateUi('customClassDesc'),'<div class="prop"><label for="customName">ClassName</label><input id="customName" placeholder="' + esc(translateUi('classExample')) + '"></div><div class="modal-footer"><button class="primary" id="confirmCustom">' + esc(translateUi('add')) + '</button></div>');$('confirmCustom').onclick=()=>{let t=$('customName').value.trim();if(!/^[A-Za-z][A-Za-z0-9_]*$/.test(t)){toast(translateUi('invalidClass'));return}closeModal();addNode(t)}}
-function extraDialog(o){modal(translateUi('extraTitle'),translateUi('extraDesc'),'<div class="info-box">' + esc(translateUi('format')) + ' · {"PropertyName":{"type":"number","value":123}}<br>' + esc(translateUi('types')) + ' · number, string, boolean, color, vector2, udim, udim2, enum, colorseq, numseq, font, raw (' + esc(translateUi('rawNote')) + ')</div><textarea class="code-area" id="extraText">'+esc(JSON.stringify(o.extra||{},null,2))+'</textarea><div class="modal-footer"><button class="primary" id="saveExtra">' + esc(translateUi('save')) + '</button></div>');$('saveExtra').onclick=()=>{try{let data=JSON.parse($('extraText').value);if(!data||Array.isArray(data)||typeof data!=='object')throw Error();for(let [k,d] of Object.entries(data)){if(!/^\w+$/.test(k)||!d||!['number','string','boolean','color','vector2','udim','udim2','enum','colorseq','numseq','font','raw'].includes(d.type)||d.value===undefined)throw Error();if(d.type==='enum'&&(!/^\w+$/.test(d.enumType)||!/^\w+$/.test(d.value)))throw Error();}change(()=>o.extra=data);closeModal();toast(translateUi('extraSaved'))}catch{toast(translateUi('extraInvalid'))}}}
+function customClass(){modal(translateUi('customClass'),translateUi('customClassDesc'),'<div class="prop"><label for="customName">ClassName</label><input id="customName" placeholder="' + esc(translateUi('classExample')) + '"></div><div class="modal-footer"><button class="primary" id="confirmCustom">' + esc(translateUi('add')) + '</button></div>');$('confirmCustom').onclick=()=>{let t=$('customName').value.trim();if(!/^[A-Za-z][A-Za-z0-9_]*$/.test(t)){fieldError($('customName'),translateUi('invalidClass'));return}closeModal();addNode(t)}}
+function extraDialog(o){modal(translateUi('extraTitle'),translateUi('extraDesc'),'<div class="info-box">' + esc(translateUi('format')) + ' · {"PropertyName":{"type":"number","value":123}}<br>' + esc(translateUi('types')) + ' · number, string, boolean, color, vector2, udim, udim2, enum, colorseq, numseq, font, raw (' + esc(translateUi('rawNote')) + ')</div><textarea class="code-area" id="extraText" aria-labelledby="dialogTitle">'+esc(JSON.stringify(o.extra||{},null,2))+'</textarea><div class="modal-footer"><button class="primary" id="saveExtra">' + esc(translateUi('save')) + '</button></div>');$('saveExtra').onclick=()=>{try{let data=JSON.parse($('extraText').value);if(!data||Array.isArray(data)||typeof data!=='object')throw Error();for(let [k,d] of Object.entries(data)){if(!/^\w+$/.test(k)||!d||!['number','string','boolean','color','vector2','udim','udim2','enum','colorseq','numseq','font','raw'].includes(d.type)||d.value===undefined)throw Error();if(d.type==='enum'&&(!/^\w+$/.test(d.enumType)||!/^\w+$/.test(d.value)))throw Error();}change(()=>o.extra=data);closeModal();toast(translateUi('extraSaved'))}catch{fieldError($('extraText'),translateUi('extraInvalid'))}}}
 function luaStr(s){return '"'+String(s??'').replace(/\\/g,'\\\\').replace(/"/g,'\\"').replace(/\r/g,'\\r').replace(/\n/g,'\\n').replace(/\t/g,'\\t').replace(/[\x00-\x08\x0b\x0c\x0e-\x1f]/g,c=>'\\'+c.charCodeAt(0).toString().padStart(3,'0'))+'"'}
 const fnum=v=>String(n(v));
 function colorLua(c){c=safeColor(c);return 'Color3.fromRGB('+[1,3,5].map(i=>parseInt(c.slice(i,i+2),16)).join(', ')+')'}
@@ -306,19 +358,19 @@ function luau(){
  lines.push('','print("Blox Canvas import complete. Check Output for unsupported properties.")');return lines.join('\n')
 }
 function exportValue(tab){let data=JSON.stringify(project,null,2);if(tab==='json')return data;if(tab==='ai')return translateUi('aiInstructions')+'\n\n'+data;return luau()}
-function exportDialog(tab=exportTab){exportTab=tab;modal(translateUi('exportTitle'),translateUi('exportDesc'),'<div class="tabs"><button data-export="luau">' + esc(translateUi('luauTab')) + '</button><button data-export="json">' + esc(translateUi('jsonTab')) + '</button><button data-export="ai">' + esc(translateUi('promptTab')) + '</button></div><div id="exportNote" class="info-box"></div><textarea readonly id="exportCode" class="code-area" spellcheck="false"></textarea><div class="modal-footer"><button id="copyExport">' + esc(translateUi('copy')) + '</button><button class="primary" id="downloadExport">' + esc(translateUi('download')) + '</button></div>');
- const setTab=t=>{exportTab=t;$('exportCode').value=exportValue(t);$('exportNote').textContent=t==='luau'?translateUi('luauNote'):t==='json'?translateUi('jsonNote'):translateUi('promptNote');document.querySelectorAll('[data-export]').forEach(b=>b.classList.toggle('active',b.dataset.export===t))};
+function exportDialog(tab=exportTab){exportTab=tab;modal(translateUi('exportTitle'),translateUi('exportDesc'),'<div class="tabs"><button data-export="luau">' + esc(translateUi('luauTab')) + '</button><button data-export="json">' + esc(translateUi('jsonTab')) + '</button><button data-export="ai">' + esc(translateUi('promptTab')) + '</button></div><div id="exportNote" class="info-box"></div><textarea readonly id="exportCode" aria-labelledby="dialogTitle" class="code-area" spellcheck="false"></textarea><div class="modal-footer"><button id="copyExport">' + esc(translateUi('copy')) + '</button><button class="primary" id="downloadExport">' + esc(translateUi('download')) + '</button></div>');
+ const setTab=t=>{exportTab=t;$('exportCode').value=exportValue(t);$('exportNote').textContent=t==='luau'?translateUi('luauNote'):t==='json'?translateUi('jsonNote'):translateUi('promptNote');document.querySelectorAll('[data-export]').forEach(b=>{const current=b.dataset.export===t;b.classList.toggle('active',current);b.setAttribute('aria-pressed',current)})};
  document.querySelectorAll('[data-export]').forEach(b=>b.onclick=()=>setTab(b.dataset.export));setTab(tab);
  $('copyExport').onclick=async()=>{try{await navigator.clipboard.writeText($('exportCode').value);toast(translateUi('copied'))}catch{$('exportCode').select();if(document.execCommand('copy'))toast(translateUi('copied'));else toast(translateUi('copyFallback'))}};
  $('downloadExport').onclick=()=>{let ext=exportTab==='luau'?'lua':exportTab==='json'?'json':'txt',blob=new Blob([exportValue(exportTab)],{type:'text/plain;charset=utf-8'}),url=URL.createObjectURL(blob),a=document.createElement('a');a.href=url;a.download=(project.name.replace(/[\\/:*?"<>|]+/g,'_')||'UI')+'.'+ext;a.click();setTimeout(()=>URL.revokeObjectURL(url),2000);toast(translateUi('downloaded'))}
 }
-function importDialog(){modal(translateUi('importTitle'),translateUi('importDesc'),'<div class="modal-footer" style="justify-content:flex-start"><button id="chooseFile">' + esc(translateUi('chooseJson')) + '</button></div><textarea class="code-area" id="importText" aria-label="' + esc(translateUi('importPlaceholder')) + '" placeholder="' + esc(translateUi('importPlaceholder')) + '"></textarea><div class="modal-footer"><button class="primary" id="confirmImport">' + esc(translateUi('import')) + '</button></div>');$('chooseFile').onclick=()=>$('fileInput').click();$('confirmImport').onclick=()=>{try{const raw=parseImportText($('importText').value),external=!isNativeProject(raw),imported=normalize(raw);change(()=>{project=imported;selected=project.nodes[0]?.id||null;zoomFactor=1;collapsed.clear();for(const o of project.nodes){if(o.parent&&childOf(o.id).length)collapsed.add(o.id)}});closeModal();toast(translateUi(external?'converted':'imported',{count:imported.nodes.length}))}catch(e){toast(e instanceof SyntaxError ? translateUi("badJson") : e.message)}}}
+function importDialog(){modal(translateUi('importTitle'),translateUi('importDesc'),'<div class="modal-footer" style="justify-content:flex-start"><button id="chooseFile">' + esc(translateUi('chooseJson')) + '</button></div><textarea class="code-area" id="importText" aria-label="' + esc(translateUi('importPlaceholder')) + '" placeholder="' + esc(translateUi('importPlaceholder')) + '"></textarea><div class="modal-footer"><button class="primary" id="confirmImport">' + esc(translateUi('import')) + '</button></div>');$('chooseFile').onclick=()=>$('fileInput').click();$('confirmImport').onclick=()=>{try{const raw=parseImportText($('importText').value),external=!isNativeProject(raw),imported=normalize(raw);change(()=>{project=imported;selected=project.nodes[0]?.id||null;zoomFactor=1;collapsed.clear();for(const o of project.nodes){if(o.parent&&childOf(o.id).length)collapsed.add(o.id)}});closeModal();toast(translateUi(external?'converted':'imported',{count:imported.nodes.length}))}catch(e){fieldError($('importText'),e instanceof SyntaxError ? translateUi("badJson") : e.message)}}}
 $('fileInput').onchange=async e=>{
  const file=e.target.files[0],input=$('importText');
  e.target.value='';
  if(!file||!input)return;
  if(file.size>5e6){toast(translateUi('fileTooBig'));return}
- try{const value=await file.text();if(input.isConnected)input.value=value}
+ try{const value=await file.text();if(input.isConnected){input.value=value;input.dispatchEvent(new Event('input'))}}
  catch{toast(translateUi('importFileRead'))}
 };
 function templateDialog(){modal(translateUi('templates'),translateUi('templateDesc'),'<div class="template-grid">'+[['adventure',translateUi('adventure'),translateUi('adventureDesc'),'ADVENTURE','START GAME'],['shop',translateUi('shop'),translateUi('shopDesc'),'ITEM SHOP','250 COINS'],['hud',translateUi('hud'),translateUi('hudDesc'),'LEVEL 12','▰ ▰ ▰ ▱'],['blank',translateUi('blank'),translateUi('blankDesc'),'＋','New UI']].map(t=>'<button class="template-card" data-template="'+t[0]+'"><div class="template-thumb"><div class="template-mini"><b>'+t[3]+'</b><i>'+t[4]+'</i></div></div><strong>'+t[1]+'</strong><small>'+t[2]+'</small></button>').join('')+'</div>');document.querySelectorAll('[data-template]').forEach(b=>b.onclick=()=>{change(()=>{project=template(b.dataset.template);selected=project.nodes[0]?.id||null;zoomFactor=1;collapsed.clear()});closeModal();toast(translateUi('templateLoaded'))})}
@@ -332,7 +384,11 @@ $('componentSearch').oninput=renderComponents;$('rootBtn').onclick=()=>addNode('
 $('unparentBtn').onclick=()=>{let o=active();if(!o)return;let root=project.nodes.find(c=>isRoot(c.type));if(isModifier(o.type)){toast(translateUi('modifierParent'));return}reparent(o.id,isGui(o.type)?root?.id||null:null)};
 $('projectName').onchange=e=>change(()=>project.name=e.target.value.trim()||'Untitled UI');$('gridBtn').onclick=()=>{grid=!grid;$('gridBtn').classList.toggle('active',grid);$('gridBtn').setAttribute('aria-pressed',grid);renderStage()};$('snapBtn').onclick=()=>{snap=!snap;$('snapBtn').classList.toggle('active',snap);$('snapBtn').setAttribute('aria-pressed',snap)};
 $('zoomMinus').onclick=()=>{zoomFactor=clamp(zoomFactor*.8,.25,4);renderStage()};$('zoomPlus').onclick=()=>{zoomFactor=clamp(zoomFactor*1.25,.25,4);renderStage()};$('fitBtn').onclick=()=>{zoomFactor=1;renderStage()};
-$('device').onchange=e=>{let v=e.target.value;if(v==='custom'){modal(translateUi('customSize'),translateUi('customSizeDesc'),'<div class="prop"><label for="customW">' + esc(translateUi('width')) + '</label><input id="customW" type="number" value="'+project.width+'" min="160" max="3840"></div><div class="prop"><label for="customH">' + esc(translateUi('height')) + '</label><input id="customH" type="number" value="'+project.height+'" min="160" max="3840"></div><div class="modal-footer"><button class="primary" id="setDevice">' + esc(translateUi('apply')) + '</button></div>');$('setDevice').onclick=()=>{change(()=>{project.width=clamp(n($('customW').value,960),160,3840);project.height=clamp(n($('customH').value,540),160,3840);zoomFactor=1});closeModal()};return}let [w,h]=v.split(',').map(Number);change(()=>{project.width=w;project.height=h;zoomFactor=1})};
+$('device').onchange=e=>{let v=e.target.value;if(v==='custom'){updateStatus();modal(translateUi('customSize'),translateUi('customSizeDesc'),'<div class="prop"><label for="customW">' + esc(translateUi('width')) + '</label><input id="customW" type="number" value="'+project.width+'" min="160" max="3840"></div><div class="prop"><label for="customH">' + esc(translateUi('height')) + '</label><input id="customH" type="number" value="'+project.height+'" min="160" max="3840"></div><div class="modal-footer"><button class="primary" id="setDevice">' + esc(translateUi('apply')) + '</button></div>');$('setDevice').onclick=()=>{
+ for(const field of [$('customW'),$('customH')]){
+  if(!field.value||!field.validity.valid)return fieldError(field,translateUi('dimensionError'));
+ }
+ change(()=>{project.width=clamp(n($('customW').value,960),160,3840);project.height=clamp(n($('customH').value,540),160,3840);zoomFactor=1});closeModal()};return}let [w,h]=v.split(',').map(Number);change(()=>{project.width=w;project.height=h;zoomFactor=1})};
 document.querySelectorAll('[data-bg]').forEach(b=>b.onclick=()=>{bg=b.dataset.bg;document.querySelectorAll('[data-bg]').forEach(v=>{v.classList.toggle('active',v===b);v.setAttribute('aria-pressed',v===b)});renderStage()});
 function renderViewLabels(){
  $('previewLabel').textContent=translateUi(preview?'exitPreview':'preview');
@@ -351,7 +407,7 @@ $('previewBtn').onclick=togglePreview;
 $('stage').onpointerdown=e=>{if(!preview&&!e.target.closest('[data-gui],.handle'))select(null)};
 $('stage').ondragover=e=>{e.preventDefault();e.dataTransfer.dropEffect='copy'};
 $('stage').ondrop=e=>{e.preventDefault();let t=e.dataTransfer.getData('application/blox-type');if(t){let parent=e.target.closest('[data-gui]')?.dataset.gui||project.nodes.find(o=>isRoot(o.type))?.id;addNode(t,parent,{x:e.clientX,y:e.clientY})}};
-document.addEventListener('keydown',e=>{if(e.key==='Escape'){if(!$('modal').hidden)closeModal();else if(preview)togglePreview();else select(null);return}if(e.target.matches('input,textarea,select')||!$('modal').hidden||preview)return;let ctrl=e.ctrlKey||e.metaKey,k=e.key.toLowerCase();if(ctrl&&k==='z'){e.preventDefault();history(!e.shiftKey)}else if(ctrl&&k==='y'){e.preventDefault();history(false)}else if(ctrl&&k==='d'){e.preventDefault();duplicate()}else if(e.key==='Delete'||e.key==='Backspace'){e.preventDefault();remove()}else if(e.key.startsWith('Arrow')&&active()&&isGui(active().type)){e.preventDefault();let o=active(),step=e.shiftKey?10:1;change(()=>{o.props.Position[1]+=(e.key==='ArrowRight'?step:e.key==='ArrowLeft'?-step:0);o.props.Position[3]+=(e.key==='ArrowDown'?step:e.key==='ArrowUp'?-step:0)})}});
+document.addEventListener('keydown',e=>{if(e.isComposing)return;if(e.key==='Escape'){if(!$('modal').hidden)closeModal();else if(preview)togglePreview();else select(null);return}if(e.target.matches('input,textarea,select')||!$('modal').hidden||preview)return;let ctrl=e.ctrlKey||e.metaKey,k=e.key.toLowerCase();if(ctrl&&k==='z'){e.preventDefault();history(!e.shiftKey)}else if(ctrl&&k==='y'){e.preventDefault();history(false)}else if(ctrl&&k==='d'){e.preventDefault();duplicate()}else if(e.key==='Delete'||e.key==='Backspace'){e.preventDefault();remove()}else if(e.key.startsWith('Arrow')&&!ctrl&&!e.altKey&&(e.target===document.body||e.target===$('workspace')||e.target.closest('.tree-row')?.dataset.id===selected&&e.target.matches('.layer-select'))&&active()&&isGui(active().type)){e.preventDefault();let o=active(),step=e.shiftKey?10:1;change(()=>{o.props.Position[1]+=(e.key==='ArrowRight'?step:e.key==='ArrowLeft'?-step:0);o.props.Position[3]+=(e.key==='ArrowDown'?step:e.key==='ArrowUp'?-step:0)})}});
 let resizeFrame;new ResizeObserver(()=>{cancelAnimationFrame(resizeFrame);resizeFrame=requestAnimationFrame(renderStage)}).observe($('stageArea'));
 function renderLanguage(){
  localizeDocument();
@@ -366,5 +422,8 @@ $('language').onchange=e=>{
  $('toast').classList.remove('show');
  renderLanguage();
 };
+window.addEventListener('beforeunload',event=>{
+ if(saveFailed){event.preventDefault();event.returnValue=true}
+});
 renderLanguage();
 save();

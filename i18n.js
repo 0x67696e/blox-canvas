@@ -2,13 +2,17 @@
 
 // [English, Japanese]. Project data uses its own labels and Roblox identifiers.
 const UI_MESSAGES = {
+  skip: ["Skip to Editor","エディターに移動"],
+  tools: ["Editor tools","編集ツール"],
+  noComponents: ["No matching components","一致するコンポーネントがありません"],
+  dimensionError: ["Enter a whole number from 160 to 3840.","160〜3840の整数を入力してください。"],
   layersEmpty: ["No layers","要素がありません"],
   hasAnimation: ["Has an animation","アニメーションあり"],
   other: ["Other","その他"],
   customClass: ["Custom class","カスタムクラス"],
   customClassDesc: ["Add a Roblox instance class. Custom classes are available in exports.","一覧にない Roblox の Instance クラスを追加します。カスタムクラスは書き出しに含まれます。"],
   classExample: ["e.g. StyleRule","例: StyleRule"],
-  invalidClass: ["Enter a valid class name.","有効なクラス名を入力してください"],
+  invalidClass: ["Start with a letter and use only A–Z, a–z, digits or underscores.","半角英字で始め、半角英数字とアンダースコアのみを使用してください。"],
   add: ["Add","追加"],
   addGuiFirst: ["Add a GUI object such as a Frame first.","先に Frame などのGUI要素を追加してください"],
   nodeAdded: ["Added {name}","{name} を追加しました"],
@@ -122,7 +126,7 @@ const UI_MESSAGES = {
   export: ["Export","エクスポート"],
   new: ["New","新規"],
   templates: ["Templates","テンプレート"],
-  effectPresets: ["Animation and effect presets","アニメーション・エフェクトのプリセット"],
+  effectPresets: ["FX · Animation and effect presets","FX · アニメーション・エフェクトのプリセット"],
   undo: ["Undo (Ctrl+Z)","元に戻す (Ctrl+Z)"],
   redo: ["Redo (Ctrl+Y)","やり直す (Ctrl+Y)"],
   duplicate: ["Duplicate (Ctrl+D)","複製 (Ctrl+D)"],

@@ -3,19 +3,22 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width,initial-scale=1">
+  <meta name="theme-color" content="#1c1f1c">
   <title>Blox Canvas — Roblox UI editor</title>
   <meta name="description" content="Design Roblox UI in your browser and export it as Luau or JSON." data-i18n-content="description">
-  <link rel="stylesheet" href="styles.css?v=2">
+  <link rel="stylesheet" href="styles.css?v=3">
 </head>
 <body>
+<a class="skip" href="#workspace" data-i18n="skip">Skip to Editor</a>
 <header class="app-header">
-  <a class="brand" href="./" aria-label="Blox Canvas"><span class="brandmark" aria-hidden="true"></span>Blox Canvas</a>
+  <h1 class="sr-only" translate="no">Blox Canvas</h1>
+  <a class="brand" translate="no" href="./" aria-label="Blox Canvas"><span class="brandmark" aria-hidden="true"></span>Blox Canvas</a>
   <div class="project-heading">
-    <input id="projectName" value="Adventure UI" aria-label="Project name" data-i18n-label="projectName">
+    <input id="projectName" name="projectName" autocomplete="off" value="Adventure UI" aria-label="Project name" data-i18n-label="projectName">
     <span id="saveStatus" class="save-status" role="status"><i class="dot" aria-hidden="true"></i><span id="saveLabel" data-i18n="saved">Saved</span></span>
   </div>
   <div class="header-actions">
-    <select id="language" aria-label="Language" data-i18n-label="language">
+    <select id="language" name="language" autocomplete="off" aria-label="Language" data-i18n-label="language">
       <option value="en" lang="en">English</option>
       <option value="ja" lang="ja">日本語</option>
     </select>
@@ -24,11 +27,11 @@
     <button class="primary" id="exportBtn"><span data-i18n="export">Export</span><span class="button-icon" aria-hidden="true">↗</span></button>
   </div>
 </header>
-<div class="toolbar">
+<div class="toolbar" role="region" aria-label="Editor tools" data-i18n-label="tools">
   <div class="tools">
     <button id="newBtn"><span class="button-icon" aria-hidden="true">+</span><span data-i18n="new">New</span></button>
     <button id="templatesBtn" data-i18n="templates">Templates</button>
-    <button id="fxGalleryBtn" class="fx-toolbar" title="Animation and effect presets" data-i18n-title="effectPresets">FX</button>
+    <button id="fxGalleryBtn" aria-label="FX" class="fx-toolbar" title="Animation and effect presets" data-i18n-title="effectPresets">FX</button>
     <span class="separator" aria-hidden="true"></span>
     <button id="undoBtn" class="icon-button" aria-label="Undo (Ctrl+Z)" title="Undo (Ctrl+Z)" data-i18n-title="undo">↶</button>
     <button id="redoBtn" class="icon-button" aria-label="Redo (Ctrl+Y)" title="Redo (Ctrl+Y)" data-i18n-title="redo">↷</button>
@@ -40,7 +43,7 @@
     <button id="gridBtn" class="icon-button active" aria-pressed="true" aria-label="Grid" title="Grid" data-i18n-title="grid">▦</button>
     <button id="snapBtn" class="icon-button active" aria-pressed="true" aria-label="Snap to grid" title="Snap to grid" data-i18n-title="snap">⌗</button>
     <span class="separator" aria-hidden="true"></span>
-    <select id="device" aria-label="Device" data-i18n-label="device">
+    <select id="device" name="device" autocomplete="off" aria-label="Device" data-i18n-label="device">
       <option value="960,540" data-i18n="desktop">Desktop 16:9</option>
       <option value="1280,720">HD 1280 × 720</option>
       <option value="844,390" data-i18n="phoneLandscape">Phone · landscape</option>
@@ -52,7 +55,7 @@
     <button id="previewBtn" class="preview"><span id="previewIcon" class="button-icon" aria-hidden="true">▶</span><span id="previewLabel" data-i18n="preview">Preview</span></button>
   </div>
 </div>
-<main class="workspace">
+<main class="workspace" id="workspace" tabindex="-1">
   <aside class="sidebar leftbar" aria-label="Layers and components" data-i18n-label="leftSidebar">
     <section class="panel hierarchy-panel" aria-labelledby="layersHeading">
       <div class="panel-head">
@@ -70,7 +73,7 @@
         <h2 id="componentsHeading" data-i18n="components">Components</h2>
         <button id="fxQuickBtn" class="plain-icon fx-quick" title="Animation and effect presets" aria-label="Animation and effect presets" data-i18n-title="effectPresets">FX</button>
       </div>
-      <div class="search"><span aria-hidden="true">⌕</span><input id="componentSearch" type="search" placeholder="Find a component…" aria-label="Find a component" data-i18n-placeholder="componentSearch" data-i18n-label="componentSearchLabel"></div>
+      <div class="search"><span aria-hidden="true">⌕</span><input id="componentSearch" name="componentSearch" autocomplete="off" type="search" placeholder="Find a component…" aria-label="Find a component" data-i18n-placeholder="componentSearch" data-i18n-label="componentSearchLabel"></div>
       <div class="component-list" id="components"></div>
     </section>
   </aside>
@@ -89,11 +92,11 @@
     <div class="canvas-bottom">
       <div class="zoom-tools">
         <button id="zoomMinus" aria-label="Zoom out" title="Zoom out" data-i18n-title="zoomOut">−</button>
-        <span id="zoomLabel">100%</span>
+        <span id="zoomLabel" role="status">100%</span>
         <button id="zoomPlus" aria-label="Zoom in" title="Zoom in" data-i18n-title="zoomIn">+</button>
         <button id="fitBtn" title="Fit canvas" data-i18n-title="fitCanvas" data-i18n="fit">Fit</button>
       </div>
-      <div id="selectionInfo" class="muted"></div>
+      <div id="selectionInfo" role="status" class="muted"></div>
       <div class="bg-tools" role="group" aria-label="Canvas background" data-i18n-label="canvasBackground">
         <button data-bg="world" title="Game background" aria-label="Game background" data-i18n-title="worldBackground" class="bg-button active" aria-pressed="true"><i class="world-swatch" aria-hidden="true"></i></button>
         <button data-bg="dark" title="Dark background" aria-label="Dark background" data-i18n-title="darkBackground" class="bg-button" aria-pressed="false"><i style="background:#121826" aria-hidden="true"></i></button>
@@ -112,7 +115,7 @@
 </footer>
 <div id="toast" role="status"></div>
 <div id="modal" class="modal" hidden><div class="dialog" role="dialog" aria-modal="true" aria-labelledby="dialogTitle"><div id="modalBody"></div></div></div>
-<input id="fileInput" hidden type="file" accept=".json,application/json">
-<script src="i18n.js"></script><script src="schema.js?v=2"></script><script src="effects.js?v=2"></script><script src="importer.js?v=2"></script><script src="app.js?v=4"></script>
+<input id="fileInput" aria-label="JSON" hidden type="file" accept=".json,application/json">
+<script src="i18n.js?v=2"></script><script src="schema.js?v=2"></script><script src="effects.js?v=3"></script><script src="importer.js?v=2"></script><script src="app.js?v=5"></script>
 </body>
 </html>
