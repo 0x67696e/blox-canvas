@@ -1,27 +1,27 @@
 "use strict";
 // Effect presets are data rather than executable project-supplied scripts.
 const FX_PRESETS=[
- {id:'buttonResponse',cat:'操作',name:'ボタン反応セット',english:'Button Response',desc:'ホバーで拡大、クリックで縮む人気の組み合わせ',icon:'✦',group:'scale',trigger:'Hover + Press',duration:.16,strength:7,min:1,max:35,unit:'%',easing:'Quad'},
- {id:'hoverScale',cat:'操作',name:'ホバー拡大',english:'Hover Scale',desc:'マウスを乗せると滑らかに拡大',icon:'↗',group:'scale',trigger:'Hover',duration:.18,strength:6,min:1,max:35,unit:'%',easing:'Quad'},
- {id:'pressScale',cat:'操作',name:'クリック縮小',english:'Press Scale',desc:'押すと縮み、離すと戻る',icon:'⊙',group:'scale',trigger:'Press',duration:.12,strength:8,min:1,max:45,unit:'%',easing:'Quad'},
- {id:'hoverColor',cat:'操作',name:'ホバー色変化',english:'Hover Color',desc:'マウスを乗せると指定した色へ変化',icon:'◐',group:'color',trigger:'Hover',duration:.18,color:'#a49bff',easing:'Quad'},
- {id:'ripple',cat:'操作',name:'波紋リップル',english:'Click Ripple',desc:'クリック位置から柔らかい光の波紋',icon:'◎',group:'ripple',trigger:'Press',duration:.55,strength:45,min:10,max:90,unit:'%',color:'#ffffff',easing:'Quad'},
- {id:'fadeIn',cat:'登場',name:'フェードイン',english:'Fade In',desc:'UIを透明から滑らかに表示',icon:'◌',group:'opacity',trigger:'On load',duration:.55,easing:'Quad'},
- {id:'slideUp',cat:'登場',name:'スライドアップ',english:'Slide Up',desc:'下から浮かび上がるように登場',icon:'↑',group:'position',trigger:'On load',duration:.45,strength:35,min:4,max:240,unit:'px',easing:'Quart'},
- {id:'slideLeft',cat:'登場',name:'スライドイン',english:'Slide In',desc:'右から左へ滑り込んで登場',icon:'←',group:'position',trigger:'On load',duration:.45,strength:45,min:4,max:240,unit:'px',easing:'Quart'},
- {id:'popIn',cat:'登場',name:'バウンス登場',english:'Pop In',desc:'小さく始まり、弾むように拡大',icon:'✦',group:'scale',trigger:'On load',duration:.4,strength:35,min:5,max:90,unit:'%',easing:'Back'},
- {id:'pulse',cat:'ループ',name:'パルス',english:'Pulse',desc:'一定周期で拡大・縮小を繰り返す',icon:'◉',group:'scale',trigger:'Loop',duration:.9,strength:6,min:1,max:40,unit:'%',easing:'Sine'},
- {id:'float',cat:'ループ',name:'ふわふわ浮遊',english:'Float',desc:'上下にゆっくり動き続ける',icon:'≈',group:'position',trigger:'Loop',duration:1.3,strength:9,min:1,max:80,unit:'px',easing:'Sine'},
- {id:'spin',cat:'ループ',name:'回転',english:'Spin',desc:'ローディングやアイコンを360°回転',icon:'⟳',group:'rotation',trigger:'Loop',duration:2.5,easing:'Linear'},
- {id:'wobble',cat:'ループ',name:'ゆらゆら',english:'Wobble',desc:'左右に傾いて戻るアニメーション',icon:'∿',group:'rotation',trigger:'Loop',duration:.7,strength:5,min:1,max:30,unit:'°',easing:'Sine'},
- {id:'glow',cat:'ループ',name:'発光パルス',english:'Glow Pulse',desc:'輪郭の光が弱くなったり強くなったり',icon:'✧',group:'glow',trigger:'Loop',duration:1.1,strength:4,min:1,max:12,unit:'px',color:'#9c8cff',easing:'Sine'},
- {id:'shine',cat:'ループ',name:'シャイン',english:'Shine Sweep',desc:'UI表面を斜めの光が横切る',icon:'◈',group:'shine',trigger:'Loop',duration:2.2,strength:35,min:10,max:80,unit:'%',color:'#ffffff',easing:'Linear'},
- {id:'round',cat:'装飾',name:'ピル型の角丸',english:'Pill Corner',desc:'ボタンを丸みのあるピル型に',icon:'▰',static:true},
- {id:'softShadow',cat:'装飾',name:'ソフトシャドウ',english:'Soft Shadow',desc:'柔らかなドロップシャドウで奥行き',icon:'◩',static:true},
- {id:'neon',cat:'装飾',name:'ネオンアウトライン',english:'Neon Outline',desc:'紫の輪郭と淡い外側の光',icon:'◇',static:true},
- {id:'blueGradient',cat:'装飾',name:'ブルーグラデーション',english:'Blue Gradient',desc:'青紫からシアンのグラデーション',icon:'◩',static:true},
- {id:'glass',cat:'装飾',name:'ガラスパネル',english:'Glass Panel',desc:'半透明・角丸・細い縁の組み合わせ',icon:'▣',static:true},
- {id:'gold',cat:'装飾',name:'ゴールド仕上げ',english:'Gold Accent',desc:'金色のグラデーションと縁取り',icon:'◆',static:true}
+ {id:'buttonResponse',cat:'interaction',icon:'✦',group:'scale',trigger:'hoverPress',duration:.16,strength:7,min:1,max:35,unit:'%',easing:'Quad'},
+ {id:'hoverScale',cat:'interaction',icon:'↗',group:'scale',trigger:'hover',duration:.18,strength:6,min:1,max:35,unit:'%',easing:'Quad'},
+ {id:'pressScale',cat:'interaction',icon:'⊙',group:'scale',trigger:'press',duration:.12,strength:8,min:1,max:45,unit:'%',easing:'Quad'},
+ {id:'hoverColor',cat:'interaction',icon:'◐',group:'color',trigger:'hover',duration:.18,color:'#a49bff',easing:'Quad'},
+ {id:'ripple',cat:'interaction',icon:'◎',group:'ripple',trigger:'press',duration:.55,strength:45,min:10,max:90,unit:'%',color:'#ffffff',easing:'Quad'},
+ {id:'fadeIn',cat:'entrance',icon:'◌',group:'opacity',trigger:'onLoad',duration:.55,easing:'Quad'},
+ {id:'slideUp',cat:'entrance',icon:'↑',group:'position',trigger:'onLoad',duration:.45,strength:35,min:4,max:240,unit:'px',easing:'Quart'},
+ {id:'slideLeft',cat:'entrance',icon:'←',group:'position',trigger:'onLoad',duration:.45,strength:45,min:4,max:240,unit:'px',easing:'Quart'},
+ {id:'popIn',cat:'entrance',icon:'✦',group:'scale',trigger:'onLoad',duration:.4,strength:35,min:5,max:90,unit:'%',easing:'Back'},
+ {id:'pulse',cat:'loop',icon:'◉',group:'scale',trigger:'loop',duration:.9,strength:6,min:1,max:40,unit:'%',easing:'Sine'},
+ {id:'float',cat:'loop',icon:'≈',group:'position',trigger:'loop',duration:1.3,strength:9,min:1,max:80,unit:'px',easing:'Sine'},
+ {id:'spin',cat:'loop',icon:'⟳',group:'rotation',trigger:'loop',duration:2.5,easing:'Linear'},
+ {id:'wobble',cat:'loop',icon:'∿',group:'rotation',trigger:'loop',duration:.7,strength:5,min:1,max:30,unit:'°',easing:'Sine'},
+ {id:'glow',cat:'loop',icon:'✧',group:'glow',trigger:'loop',duration:1.1,strength:4,min:1,max:12,unit:'px',color:'#9c8cff',easing:'Sine'},
+ {id:'shine',cat:'loop',icon:'◈',group:'shine',trigger:'loop',duration:2.2,strength:35,min:10,max:80,unit:'%',color:'#ffffff',easing:'Linear'},
+ {id:'round',cat:'decorative',icon:'▰',static:true},
+ {id:'softShadow',cat:'decorative',icon:'◩',static:true},
+ {id:'neon',cat:'decorative',icon:'◇',static:true},
+ {id:'blueGradient',cat:'decorative',icon:'◩',static:true},
+ {id:'glass',cat:'decorative',icon:'▣',static:true},
+ {id:'gold',cat:'decorative',icon:'◆',static:true}
 ];
 const FX_BY_ID=Object.fromEntries(FX_PRESETS.map(x=>[x.id,x]));
 const FX_EASINGS=['Linear','Sine','Quad','Cubic','Quart','Quint','Back','Bounce','Elastic','Circular','Exponential'];
@@ -58,23 +58,25 @@ function applyStatic(o,id){
  }
 }
 function addFx(o,id){
- const p=FX_BY_ID[id];if(!o||!isGui(o.type)||!p){toast('先にキャンバスでGUI要素を選択してください');return false;}
+ const p=FX_BY_ID[id];if(!o||!isGui(o.type)||!p){toast(translateUi('fxSelectGui'));return false;}
  let replaced='';
- change(()=>{selected=o.id;collapsed.delete(o.id);if(p.static)applyStatic(o,id);else{let previous=(o.effects||[]).find(f=>FX_BY_ID[f.preset]?.group===p.group);if(previous&&previous.preset!==id)replaced=FX_BY_ID[previous.preset].name;o.effects=fxNormalize([...(o.effects||[]),{preset:id}]);} });
- toast(p.name+' を追加しました'+(replaced?'（'+replaced+'を置換）':''));
+ change(()=>{selected=o.id;collapsed.delete(o.id);if(p.static)applyStatic(o,id);else{let previous=(o.effects||[]).find(f=>FX_BY_ID[f.preset]?.group===p.group);if(previous&&previous.preset!==id)replaced=fxName(FX_BY_ID[previous.preset]);o.effects=fxNormalize([...(o.effects||[]),{preset:id}]);} });
+ toast(translateUi(replaced?'fxReplaced':'fxAdded',{name:fxName(p),previous:replaced}));
  return true;
 }
+const fxName=(preset,language=uiLanguage)=>translateUi('fxName_'+preset.id,{},language);
+const fxDescription=preset=>translateUi('fxDesc_'+preset.id);
 function fxIcon(p){return '<span class="fx-glyph">'+esc(p.icon)+'</span>'}
 function fxGallery(){
  const original=selectedGui();
- let candidates=project.nodes.filter(o=>isGui(o.type)),targetId=original?.id||candidates[0]?.id||'',filter='すべて',query='';
- modal('アニメーション・エフェクト','プリセットを選ぶだけで、選択したGUIに動きや装飾を追加できます。','<div class="fx-target-row"><div class="fx-target"><span class="fx-label">適用先</span><select id="fxTarget" aria-label="適用先">'+(candidates.length?candidates.map(o=>'<option value="'+esc(o.id)+'" '+(o.id===targetId?'selected':'')+'>'+esc(o.name)+' · '+esc(o.type)+'</option>').join(''):'<option value="">GUI要素を追加してください</option>')+'</select></div><div class="search fx-search"><span>⌕</span><input id="fxSearch" placeholder="エフェクトを検索..." aria-label="エフェクト検索"></div></div><div class="fx-tabs" id="fxTabs"></div><div class="fx-gallery-grid" id="fxGalleryGrid"></div><p class="fx-footnote">同じプロパティを動かすアニメーションは置き換えます。別の種類は組み合わせ可能です。</p>');
+ let candidates=project.nodes.filter(o=>isGui(o.type)),targetId=original?.id||candidates[0]?.id||'',filter='all',query='';
+ modal(translateUi('fxTitle'),translateUi('fxDesc'),'<div class="fx-target-row"><div class="fx-target"><label class="fx-label" for="fxTarget">' + esc(translateUi('fxTarget')) + '</label><select id="fxTarget">'+(candidates.length?candidates.map(o=>'<option value="'+esc(o.id)+'" '+(o.id===targetId?'selected':'')+'>'+esc(o.name)+' · '+esc(o.type)+'</option>').join(''):'<option value="">' + esc(translateUi('fxNoTarget')) + '</option>')+'</select></div><div class="search fx-search"><span>⌕</span><input id="fxSearch" type="search" placeholder="' + esc(translateUi('fxSearch')) + '" aria-label="' + esc(translateUi('fxSearchLabel')) + '"></div></div><div class="fx-tabs" id="fxTabs"></div><div class="fx-gallery-grid" id="fxGalleryGrid"></div><p class="fx-footnote">' + esc(translateUi('fxReplaceNote')) + '</p>');
  const renderGallery=()=>{
-  $('fxTabs').innerHTML=['すべて','操作','登場','ループ','装飾'].map(c=>'<button data-fx-tab="'+c+'" class="'+(c===filter?'active':'')+'">'+c+'</button>').join('');
+  $('fxTabs').innerHTML=['all','interaction','entrance','loop','decorative'].map(c=>'<button data-fx-tab="'+c+'" class="'+(c===filter?'active':'')+'">'+esc(translateUi(c))+'</button>').join('');
   $('fxTabs').querySelectorAll('button').forEach(b=>b.onclick=()=>{filter=b.dataset.fxTab;renderGallery()});
   let existing=get(targetId)?.effects||[];
-  let items=FX_PRESETS.filter(p=>(filter==='すべて'||p.cat===filter)&&(!query||[p.name,p.english,p.desc].join(' ').toLowerCase().includes(query)));
-  $('fxGalleryGrid').innerHTML=items.map(p=>'<article class="fx-gallery-card"><div class="fx-gallery-visual fx-visual-'+p.id+'"><div class="fx-demo-object"><span>'+esc(p.icon)+'</span></div><span class="fx-trigger-tag">'+esc(p.static?'STATIC':p.trigger)+'</span></div><div class="fx-gallery-info"><div><strong>'+esc(p.name)+'</strong><small>'+esc(p.desc)+'</small></div><button class="fx-add" data-fx-add="'+p.id+'" '+(!targetId||existing.some(f=>f.preset===p.id)?'disabled':'')+' title="'+esc(p.name)+'を追加">'+(existing.some(f=>f.preset===p.id)?'✓ 適用済み':'＋ 追加')+'</button></div></article>').join('')||'<div class="inspector-empty">一致するプリセットがありません</div>';
+  let items=FX_PRESETS.filter(p=>(filter==='all'||p.cat===filter)&&(!query||[fxName(p,'en'),fxName(p,'ja'),fxDescription(p)].join(' ').toLowerCase().includes(query)));
+  $('fxGalleryGrid').innerHTML=items.map(p=>'<article class="fx-gallery-card"><div class="fx-gallery-visual fx-visual-'+p.id+'"><div class="fx-demo-object"><span>'+esc(p.icon)+'</span></div><span class="fx-trigger-tag">'+esc(translateUi(p.static?'staticEffect':p.trigger))+'</span></div><div class="fx-gallery-info"><div><strong>'+esc(fxName(p))+'</strong><small>'+esc(fxDescription(p))+'</small></div><button class="fx-add" data-fx-add="'+p.id+'" '+(!targetId||existing.some(f=>f.preset===p.id)?'disabled':'')+'>'+esc(translateUi(existing.some(f=>f.preset===p.id)?'fxAlreadyApplied':'add'))+'</button></div></article>').join('')||'<div class="inspector-empty">' + esc(translateUi('fxNoResults')) + '</div>';
   $('fxGalleryGrid').querySelectorAll('[data-fx-add]').forEach(b=>b.onclick=()=>{const id=b.dataset.fxAdd,o=get(targetId);if(addFx(o,id)){closeModal();if(!FX_BY_ID[id].static)requestAnimationFrame(()=>demoFx(o,id));}});
  };
  $('fxTarget').onchange=e=>{targetId=e.target.value;renderGallery()};$('fxSearch').oninput=e=>{query=e.target.value.trim().toLowerCase();renderGallery()};renderGallery();
@@ -85,9 +87,9 @@ function fxInspectorHTML(o){
  const body=list.map(f=>{
   let p=FX_BY_ID[f.preset];if(!p)return '';
   const numberField=(k,label,val,min,max,step)=>'<label class="fx-field"><span>'+label+'</span><input type="number" data-fx-field="'+k+'" min="'+min+'" max="'+max+'" step="'+step+'" value="'+esc(val)+'"></label>';
-  return '<details class="fx-applied-card" data-fx-preset="'+p.id+'" open><summary>'+fxIcon(p)+'<span class="fx-applied-title">'+esc(p.name)+'<small>'+esc(p.trigger)+'</small></span><span class="fx-enabled-status '+(f.enabled?'on':'')+'">'+(f.enabled?'ON':'OFF')+'</span></summary><div class="fx-settings"><div class="fx-controls"><label class="fx-toggle"><input type="checkbox" data-fx-field="enabled" '+(f.enabled?'checked':'')+'> 有効</label><button data-fx-demo="'+p.id+'" title="動きをテスト">▶ 再生</button><button data-fx-remove="'+p.id+'" title="削除" class="danger">×</button></div><div class="fx-fields">'+numberField('duration','時間 (秒)',f.duration,.06,20,.05)+numberField('delay','遅延 (秒)',f.delay,0,10,.05)+(p.strength!==undefined?numberField('strength','強さ ('+p.unit+')',f.strength,p.min,p.max,1):'')+(p.color?'<label class="fx-field"><span>色</span><input type="color" data-fx-field="color" value="'+esc(f.color)+'"></label>':'')+'<label class="fx-field fx-field-wide"><span>イージング</span><select data-fx-field="easing">'+FX_EASINGS.map(v=>'<option '+(v===f.easing?'selected':'')+'>'+v+'</option>').join('')+'</select></label></div></div></details>'
+  return '<details class="fx-applied-card" data-fx-preset="'+p.id+'" open><summary>'+fxIcon(p)+'<span class="fx-applied-title">'+esc(fxName(p))+'<small>'+esc(translateUi(p.trigger))+'</small></span><span class="fx-enabled-status '+(f.enabled?'on':'')+'">'+(esc(translateUi(f.enabled?'fxOn':'fxOff')))+'</span></summary><div class="fx-settings"><div class="fx-controls"><label class="fx-toggle"><input type="checkbox" data-fx-field="enabled" '+(f.enabled?'checked':'')+'> ' + esc(translateUi('enabled')) + '</label><button data-fx-demo="'+p.id+'" title="' + esc(translateUi('testAnimation')) + '">▶ ' + esc(translateUi('play')) + '</button><button data-fx-remove="'+p.id+'" title="' + esc(translateUi('removeEffect')) + '" aria-label="' + esc(translateUi('removeEffect')) + '" class="danger">×</button></div><div class="fx-fields">'+numberField('duration',translateUi('duration'),f.duration,.06,20,.05)+numberField('delay',translateUi('delay'),f.delay,0,10,.05)+(p.strength!==undefined?numberField('strength',translateUi('strength',{unit:p.unit}),f.strength,p.min,p.max,1):'')+(p.color?'<label class="fx-field"><span>' + esc(translateUi('color')) + '</span><input type="color" data-fx-field="color" value="'+esc(f.color)+'"></label>':'')+'<label class="fx-field fx-field-wide"><span>' + esc(translateUi('easing')) + '</span><select data-fx-field="easing">'+FX_EASINGS.map(v=>'<option '+(v===f.easing?'selected':'')+'>'+v+'</option>').join('')+'</select></label></div></div></details>'
  }).join('');
- return '<div class="fx-inspector"><div class="fx-inspector-head"><div><span class="fx-inspector-icon">✦</span> アニメーション<span class="badge">'+list.length+'</span></div><button id="fxInspectorAdd" title="プリセットを選ぶ">＋</button></div>'+(body||'<p class="fx-empty-text">動きのプリセットを選択して追加できます。</p>')+'<button id="fxInspectorGallery" class="fx-inspector-add">✦ プリセットから追加</button>'+(list.length?'<button id="fxTryAll" class="fx-try-all">▶ 全ての動きをテスト</button>':'')+'</div>';
+ return '<div class="fx-inspector"><div class="fx-inspector-head"><div>' + esc(translateUi('animations')) + '<span class="badge">'+list.length+'</span></div><button id="fxInspectorAdd" title="' + esc(translateUi('choosePreset')) + '" aria-label="' + esc(translateUi('choosePreset')) + '">＋</button></div>'+(body||'<p class="fx-empty-text">' + esc(translateUi('fxEmpty')) + '</p>')+'<button id="fxInspectorGallery" class="fx-inspector-add">' + esc(translateUi('addPreset')) + '</button>'+(list.length?'<button id="fxTryAll" class="fx-try-all">▶ ' + esc(translateUi('playAll')) + '</button>':'')+'</div>';
 }
 function bindFxInspector(o){
  const add=$('fxInspectorAdd');if(!add)return;
@@ -95,7 +97,7 @@ function bindFxInspector(o){
  if($('fxTryAll'))$('fxTryAll').onclick=()=>demoFx(o);
  $('inspector').querySelectorAll('[data-fx-preset]').forEach(card=>{
   const id=card.dataset.fxPreset;
-  card.querySelector('[data-fx-remove]').onclick=()=>{change(()=>{o.effects=(o.effects||[]).filter(f=>f.preset!==id)});toast('アニメーションを削除しました')};
+  card.querySelector('[data-fx-remove]').onclick=()=>{change(()=>{o.effects=(o.effects||[]).filter(f=>f.preset!==id)});toast(translateUi('fxRemoved'))};
   card.querySelector('[data-fx-demo]').onclick=()=>demoFx(o,id);
   card.querySelectorAll('[data-fx-field]').forEach(input=>input.onchange=()=>{let k=input.dataset.fxField;let value=k==='enabled'?input.checked:['duration','delay','strength'].includes(k)?n(input.value):input.value;change(()=>{o.effects=fxNormalize((o.effects||[]).map(f=>f.preset===id?{...f,[k]:value}:f))},{tree:k==='enabled',inspect:true})})
  });
@@ -166,10 +168,10 @@ function fxPlayback(el,o,fx,mode='preview'){
 }
 function startPreviewFx(el,o){for(const fx of fxNormalize(o.effects).filter(x=>x.enabled))fxPlayback(el,o,fx)}
 function demoFx(o,id){
- if(!o)return;renderStage();const el=document.querySelector('[data-gui="'+o.id+'"]');if(!el){toast('このGUIは現在表示されていません');return;}
- let list=fxNormalize(o.effects).filter(f=>id?f.preset===id:f.enabled);if(!list.length){toast('有効なアニメーションがありません');return;}
+ if(!o)return;renderStage();const el=document.querySelector('[data-gui="'+o.id+'"]');if(!el){toast(translateUi('fxNotVisible'));return;}
+ let list=fxNormalize(o.effects).filter(f=>id?f.preset===id:f.enabled);if(!list.length){toast(translateUi('fxNoneEnabled'));return;}
  for(const fx of list)fxPlayback(el,o,fx,'demo');if($('selectionOverlay'))$('selectionOverlay').style.visibility='hidden';
- const duration=Math.max(...list.map(f=>f.delay+f.duration*(FX_BY_ID[f.preset].cat==='ループ'?4:f.preset==='buttonResponse'?3:2)));
+ const duration=Math.max(...list.map(f=>f.delay+f.duration*(FX_BY_ID[f.preset].cat==='loop'?4:f.preset==='buttonResponse'?3:2)));
  let token=Symbol();FX_WEB_STATE.set(el,token);setTimeout(()=>{if(FX_WEB_STATE.get(el)===token&&$('selectionOverlay')){$('selectionOverlay').style.visibility='';renderSelection()}},Math.min(duration*1000+150,85000));
 }
 // Each GUI receives a self-contained LocalScript. No project text is evaluated
